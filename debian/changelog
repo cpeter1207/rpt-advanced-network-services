@@ -1,3 +1,15 @@
+librptadvecholink (0.1.0~alpha6-1) unstable; urgency=medium
+
+  * Refuse a pending number absent from a successful directory refresh
+    without waiting for the account connection deadline. Keep other calls
+    and the shared directory worker active.
+  * Reclaim cancelled lookups before admitting another call. Preserve the
+    existing account limits, callback table and SONAME.
+  * Bound the blocking directory wait to eight seconds or the shorter
+    configured setup timeout. Preserve established calls on lookup failure.
+
+ -- Codex <codex@localhost>  Mon, 28 Dec 2026 19:29:01 -0600
+
 librptadvecholink (0.1.0~alpha5-1) unstable; urgency=medium
 
   * Add an optional sized companion for managed receive preparation, with
