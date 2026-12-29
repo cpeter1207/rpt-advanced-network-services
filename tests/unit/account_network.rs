@@ -253,21 +253,28 @@ async fn pending_dials_share_finite_credit_and_revalidate_before_publication() {
         dial(&mut harness.owner, 999002).await.unwrap().err(),
         Some(NetworkError::Admission(Admission::Unverified))
     );
-    harness.owner.retry_dials(Instant::now());
+    harness.owner.retry_dials(Instant::now(), false);
     assert_eq!(
         harness.owner.pending_dials.len(),
         1,
         "missing station remains pending without another task"
     );
     drop(first);
-    harness.owner.retry_dials(Instant::now());
+    // No timer or directory completion intervenes between cancellation and redial.
+    let mut again = dial(&mut harness.owner, 999001);
+    assert!(matches!(
+        again.try_recv(),
+        Err(oneshot::error::TryRecvError::Empty)
+    ));
+    drop(again);
+    harness.owner.retry_dials(Instant::now(), false);
     assert!(
         harness.owner.pending_dials.is_empty(),
         "caller cancellation releases its exact credit"
     );
     let expired = dial(&mut harness.owner, 999003);
     let deadline = harness.owner.pending_dials[&999003].deadline;
-    harness.owner.retry_dials(deadline);
+    harness.owner.retry_dials(deadline, true);
     assert_eq!(
         expired.await.unwrap().err(),
         Some(NetworkError::Admission(Admission::Unverified))
@@ -285,7 +292,7 @@ async fn pending_dials_share_finite_credit_and_revalidate_before_publication() {
         .owner
         .snapshot
         .set_freshness(Duration::from_secs(900));
-    harness.owner.retry_dials(Instant::now());
+    harness.owner.retry_dials(Instant::now(), true);
     assert_eq!(
         denied.await.unwrap().err(),
         Some(NetworkError::Admission(Admission::Denied))

@@ -337,8 +337,10 @@ struct rptadv_echolink_descriptor_v1 {
     rptadv_echolink_status (*account_stop)(struct rptadv_echolink_account *);
     /** Release off executor after callback quiescence; null is harmless. */
     void (*account_destroy)(struct rptadv_echolink_account *);
-    /** Dial a real ID off executor with the configured finite setup deadline;
-     * failure clears output. The returned QSO still requires peer attachment. */
+    /** Wait up to the smaller of the configured setup limit and eight seconds
+     * for a verified route. Failure clears output. The shared refresh may
+     * continue. A successful QSO still needs attachment and uses the configured
+     * handshake deadline. */
     rptadv_echolink_status (*dial)(struct rptadv_echolink_account *, uint32_t, struct rptadv_echolink_qso **);
     /** Recheck bound pending admission; never trust a caller-set verified flag. */
     rptadv_echolink_status (*validate_pending)(const struct rptadv_echolink_qso *, struct rptadv_echolink_peer_info_v1 *);

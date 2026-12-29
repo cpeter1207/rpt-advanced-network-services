@@ -226,10 +226,17 @@ fn missing_identity_refresh(incoming: bool) {
                     };
                     network.accept(pending.token()).await.unwrap()
                 } else {
-                    network
-                        .dial(123456)
-                        .await
-                        .expect("missing station must be retried after its fresh snapshot")
+                    // Both calls share the refresh. Only the published node is eligible.
+                    let listed = network.dial(123456);
+                    let absent = network.dial(3654321);
+                    let (known, missing) = tokio::join!(listed, absent);
+                    assert!(matches!(
+                        missing,
+                        Err(NetworkError::Admission(
+                            rptadv_echolink::account::Admission::Unverified
+                        ))
+                    ));
+                    known.expect("missing station must be retried after its fresh snapshot")
                 };
                 assert_eq!(connection.connection.identity.callsign, "K1ABC-R");
                 drop(connection);

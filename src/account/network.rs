@@ -674,9 +674,10 @@ impl Owner {
                     None => std::future::pending().await,
                 }} => {
                     work = None;
-                    self.directory.finish(id, result.as_deref().map_err(|error| *error), &mut self.snapshot, Instant::now());
+                    let outcome = self.directory.complete(id, result.as_deref().map_err(|error| *error), &mut self.snapshot, Instant::now());
+                    let published = matches!(outcome, Some(Ok(Operation::Snapshot { .. })));
                     self.view.publish(&self.snapshot);
-                    self.retry_dials(Instant::now());
+                    self.retry_dials(Instant::now(), published);
                     self.health();
                 },
                 _ = async { match self.aprs_work.as_mut() {
@@ -690,7 +691,7 @@ impl Owner {
                 _ = async { match deadline {
                     Some(deadline) => tokio::time::sleep_until(deadline.into()).await,
                     None => std::future::pending().await,
-                }} => self.retry_dials(Instant::now()),
+                }} => self.retry_dials(Instant::now(), false),
             }
         }
         // Linearize direct termination before returning the diagnostic event. The
@@ -901,6 +902,9 @@ impl Owner {
                 return;
             }
             Command::Dial(node, reply) => {
+                // A cancelled lookup must not reserve a node or a handshake slot
+                // until the shared directory request completes.
+                self.pending_dials.retain(|_, dial| !dial.reply.is_closed());
                 let now = Instant::now();
                 let result = if self.pending_dials.contains_key(&node) {
                     Err(Admission::Duplicate)
@@ -970,8 +974,9 @@ impl Owner {
         self.publish(connection, reply);
     }
 
-    /// Retry only after directory completion/deadline; no task or poll per pending dial.
-    fn retry_dials(&mut self, now: Instant) {
+    /// A successful shared refresh settles every remaining miss. Registration,
+    /// failed refreshes and deadline wakes cannot prove a node is absent.
+    fn retry_dials(&mut self, now: Instant, published: bool) {
         for (node, dial) in std::mem::take(&mut self.pending_dials) {
             if dial.reply.is_closed() {
                 continue;
@@ -984,7 +989,7 @@ impl Owner {
             }
             match self.coordinator.router().dial(&self.snapshot, node, now) {
                 Ok(connection) => self.publish(connection, dial.reply),
-                Err(Admission::Unverified) => {
+                Err(Admission::Unverified) if !published => {
                     self.pending_dials.insert(node, dial);
                 }
                 Err(error) => {

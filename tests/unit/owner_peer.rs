@@ -1845,3 +1845,10 @@ fn peer_timing_does_not_acknowledge_stale_or_unconfirmed_work() {
     );
     assert!(confirmed);
 }
+
+#[test]
+fn directory_lookup_reserves_reply_time_and_respects_shorter_station_limits() {
+    use super::super::lookup_wait;
+    assert_eq!(lookup_wait(20), Duration::from_millis(20));
+    assert_eq!(lookup_wait(30_000), Duration::from_secs(8));
+}

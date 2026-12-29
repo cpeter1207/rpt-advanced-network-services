@@ -425,6 +425,18 @@ impl DirectoryControl {
         snapshot: &mut DirectorySnapshot,
         now: Instant,
     ) -> Option<DirectoryFailure> {
+        let outcome = self.complete(id, result, snapshot, now);
+        outcome.and_then(Result::err)
+    }
+
+    /// Return the actual completed operation. Stale tokens publish nothing.
+    pub(super) fn complete(
+        &mut self,
+        id: u64,
+        result: Result<&[u8], TransactionError>,
+        snapshot: &mut DirectorySnapshot,
+        now: Instant,
+    ) -> Option<Result<Operation, DirectoryFailure>> {
         let pending = self.pending.take_if(|pending| pending.id == id)?;
         let outcome = match result {
             Err(error) => Err(DirectoryFailure::Transport(error)),
@@ -459,12 +471,10 @@ impl DirectoryControl {
             self.must_register = true;
             self.state = DirectoryState::Retrying;
         }
-        if let Err(error) = outcome {
+        if outcome.is_err() {
             self.failures = self.failures.saturating_add(1);
-            Some(error)
-        } else {
-            None
         }
+        Some(outcome.map(|()| pending.operation))
     }
 
     /// Cancel the exact pending operation before a finite logout; repeated stop is inert.

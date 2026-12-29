@@ -695,6 +695,14 @@ pub(crate) unsafe extern "C" fn account_destroy(account: *mut ffi::Account) {
     }
 }
 
+/// A synchronous lookup shares the control thread with established calls.
+/// Leave one two-second reply interval inside the worker's ten-second limit.
+/// The native handshake and the shared refresh keep their own deadlines.
+fn lookup_wait(connect_ms: u32) -> Duration {
+    Duration::from_millis(u64::from(connect_ms)).min(Duration::from_secs(8))
+}
+
+/// Request one exact number without holding up the next control operation.
 pub(crate) unsafe extern "C" fn dial(
     account: *mut ffi::Account,
     node: u32,
@@ -714,15 +722,7 @@ pub(crate) unsafe extern "C" fn dial(
         Ok(binding) => binding,
         Err(status) => return status,
     };
-    let timeout = Duration::from_millis(
-        binding
-            .current
-            .load()
-            .as_abi()
-            .policy
-            .connect_timeout_ms
-            .into(),
-    );
+    let timeout = lookup_wait(binding.current.load().as_abi().policy.connect_timeout_ms);
     let connection = match binding
         .runtime
         .block_on(async { tokio::time::timeout(timeout, binding.control.dial(node)).await })
