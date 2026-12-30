@@ -1,7 +1,9 @@
-//! Ordinary numeric legs. Only the station resolves an address,
-//! authorizes a call and decides whether the resulting PCM can reach a radio.
+//! The station admits a numeric leg and controls RF. Number grants resolve
+//! inside this worker before an independently authorized call can start.
+
 use super::{Control, EXCHANGE, Network, Selection, json, reply, timeout};
 use rpt_advanced_asl_gateway::{
+    directory::Destination,
     iax::{IaxPeer, managed::Listeners, playout::Delays},
     registry::{Member, Registry, Row},
 };
@@ -170,13 +172,26 @@ impl Calls {
                 )
                 .await?
             }
-            (None, Some(destination), Some(address)) => {
-                if address.port() == 0
-                    || !(1..=63).contains(&destination.len())
-                    || !destination.bytes().all(|b| b.is_ascii_digit())
-                {
-                    return None;
-                }
+            (None, Some(destination), endpoint) => {
+                let destination = Destination::parse(destination)?;
+                let address = match (&selection.routes, endpoint) {
+                    (Some(routes), None) => {
+                        let resolved = crate::routes::resolve(
+                            control,
+                            routes.clone(),
+                            &destination,
+                            response.clone(),
+                            request.expires,
+                        )
+                        .await?;
+                        let Some(address) = resolved else {
+                            return reply(control, response).await;
+                        };
+                        address
+                    }
+                    (None, Some(address)) if address.port() != 0 => address,
+                    _ => return None,
+                };
                 let client = network.client().clone();
                 let authority = selection.authority?;
                 let local = authority.wire.to_string();
@@ -187,7 +202,7 @@ impl Calls {
                     ()=control.interrupted()=>return None,
                     result=async {
                         tokio::task::spawn_blocking(move || {
-                            client.dial_with_codecs(address,&local,&destination,&codecs,4000).map(Answer)
+                            client.dial_with_codecs(address,&local,destination.as_str(),&codecs,4000).map(Answer)
                         }).await
                     } => result.ok()?.ok().map(|Answer(peer)|(authority,peer)),
                 }

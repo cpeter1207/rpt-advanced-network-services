@@ -7,6 +7,7 @@ pub(crate) mod abi {
     include!(concat!(env!("OUT_DIR"), "/abi.rs"));
 }
 
+pub mod directory;
 pub mod iax;
 pub mod registration;
 pub mod registry;

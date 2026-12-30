@@ -4,6 +4,7 @@ use std::{env, path::PathBuf};
 fn main() {
     let mut builder = bindgen::Builder::default()
         .header_contents("worker.h", "#include <rptadv_iax2_client.h>")
+        .header_contents("resolver.h", "#include <rptadv_resolver_adapter.h>")
         .allowlist_type("rptadv_.*")
         .allowlist_var("RPTADV_IAX2_SERVICE_ONLY")
         .layout_tests(false)
@@ -19,6 +20,9 @@ fn main() {
         let dir = env::var(key).unwrap_or_else(|_| default.to_owned());
         builder = builder.clang_arg(format!("-I{dir}"));
     }
+    println!("cargo:rerun-if-env-changed=RPTADV_ASL_INCLUDE");
+    let include = env::var("RPTADV_ASL_INCLUDE").unwrap_or_else(|_| "/usr/include".into());
+    let builder = builder.clang_arg(format!("-I{include}/rpt_advanced/resolver"));
     builder
         .generate()
         .expect("installed IAX2 headers")

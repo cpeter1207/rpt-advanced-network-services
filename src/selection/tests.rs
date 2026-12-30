@@ -126,3 +126,23 @@ fn both_asl_profiles_decode_for_group_listen_and_supervised_dial() {
         ));
     }
 }
+
+#[test]
+fn a_directory_snapshot_belongs_only_to_a_number_dial_grant() {
+    let grant = grant();
+    let mut request = json!({"grant":grant, "op":"prepare_number", "account":{
+        "node":716701, "port":4569, "codecs":["ulaw"]
+    }});
+    let decode = |value: &serde_json::Value, role| {
+        Selection::decode(&serde_json::to_vec(value).unwrap(), grant.worker, role)
+    };
+    assert!(decode(&request, Role::Dial).is_none());
+    request["route_bytes"] = json!(512);
+    assert!(decode(&request, Role::Listener).is_none());
+    assert_eq!(decode(&request, Role::Dial).unwrap().route_bytes, Some(512));
+    for other in ["prepare", "prepare_dial"] {
+        request["op"] = json!(other);
+        assert!(decode(&request, Role::Dial).is_none());
+        assert!(decode(&request, Role::Listener).is_none());
+    }
+}

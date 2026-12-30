@@ -39,6 +39,7 @@ enum Scope {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request<'a> {
+    route_bytes: Option<usize>,
     op: &'a str,
     grant: Grant,
     #[serde(borrow)]
@@ -156,13 +157,24 @@ pub(super) struct Selection {
     pub codecs: std::sync::Arc<[String]>,
     pub listeners: Listeners,
     pub dial_only: bool,
+    pub route_bytes: Option<usize>,
+    pub routes: Option<std::sync::Arc<crate::routes::Routes>>,
     pub registrar: Option<ManagedRegistrar>,
 }
 
 impl Selection {
     pub fn decode(bytes: &[u8], worker: Uuid, role: Role) -> Option<Self> {
         let dial_only = role == Role::Dial;
-        let Request { op, grant, account } = parse(bytes)?;
+        let Request {
+            op,
+            grant,
+            account,
+            route_bytes,
+        } = parse(bytes)?;
+        if route_bytes.is_some() != (op == "prepare_number") || route_bytes.is_some() && !dial_only
+        {
+            return None;
+        }
         if grant.worker != worker || grant.station.is_nil() || grant.request_id.is_nil() {
             return None;
         }
@@ -187,6 +199,8 @@ impl Selection {
                     codecs: std::sync::Arc::from([]),
                     listeners: Listeners::default(),
                     dial_only,
+                    route_bytes,
+                    routes: None,
                     registrar: None,
                 });
             }
@@ -215,13 +229,17 @@ impl Selection {
                 codecs: std::sync::Arc::from([]),
                 listeners: Listeners::default(),
                 dial_only,
+                route_bytes,
+                routes: None,
                 registrar: Some(account.registrar?.prepare(authority)?),
             });
         }
-        if op != if dial_only { "prepare_dial" } else { "prepare" }
-            || dial_only && account.registrar.is_some()
-            || account.codecs.is_empty()
-        {
+        let expected = match (dial_only, route_bytes) {
+            (true, Some(_)) => "prepare_number",
+            (true, None) => "prepare_dial",
+            _ => "prepare",
+        };
+        if op != expected || dial_only && account.registrar.is_some() || account.codecs.is_empty() {
             return None;
         }
         let mut listeners = Listeners::default();
@@ -246,6 +264,8 @@ impl Selection {
             codecs,
             listeners,
             dial_only,
+            route_bytes,
+            routes: None,
             registrar,
         })
     }

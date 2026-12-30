@@ -1,5 +1,7 @@
 //! Connect an isolated numeric peer using the released IAX and codec providers.
 use super::*;
+#[path = "dial/number.rs"]
+mod number;
 use rpt_advanced_asl_gateway::iax::{
     IaxEvent, IaxPeer, Network,
     managed::{Authority, Incoming, Listeners},
