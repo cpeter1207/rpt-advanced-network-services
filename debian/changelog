@@ -1,3 +1,11 @@
+rpt-advanced-echolink-gateway (0.1.0~alpha3-1) trixie; urgency=medium
+
+  * Require the provider that distinguishes a missing node from a stalled
+    directory connection.
+  * Exercise cancellation, retry and independent audio during a pending dial.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 29 Dec 2026 17:22:50 +0000
+
 rpt-advanced-echolink-gateway (0.1.0~alpha2-1) trixie; urgency=medium
 
   * Support the station-configured audio inactivity timeout for Direct accounts.

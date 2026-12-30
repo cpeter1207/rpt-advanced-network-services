@@ -177,3 +177,30 @@ fn receive_silence_is_a_positive_backward_compatible_numeric_setting() {
     wire["receive_silence_timeout_ms"] = serde_json::json!(0);
     assert!(serde_json::from_value::<Direct>(wire).is_err());
 }
+
+#[test]
+fn outbound_call_accepts_node_number_without_address_override() {
+    let call = Call {
+        key: Binding {
+            port: Uuid::new_v4(),
+            account: Uuid::new_v4(),
+            version: Uuid::new_v4(),
+            proxy_credential_version: None,
+            label: 42,
+        },
+        generation: 1,
+        endpoint: Uuid::new_v4(),
+        remote: 654321,
+        inbound: false,
+        expires: 9_000_000_000,
+    };
+    let mut frame = serde_json::json!({"request": {
+        "grant": Grant { station: Uuid::new_v4(), worker: Uuid::new_v4(), sequence: 1 },
+        "op": {"call": call},
+    }});
+    let (decoded, _) = decode(&serde_json::to_vec(&frame).unwrap()).unwrap();
+    assert!(matches!(decoded.op, Operation::Call(actual) if actual == call));
+
+    frame["request"]["op"]["call"]["address"] = serde_json::json!("127.0.0.4:5199");
+    assert!(decode(&serde_json::to_vec(&frame).unwrap()).is_err());
+}

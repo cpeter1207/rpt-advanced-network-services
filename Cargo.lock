@@ -605,7 +605,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-advanced-echolink-gateway"
-version = "0.1.0-alpha2"
+version = "0.1.0-alpha3"
 dependencies = [
  "libloading",
  "nix",
