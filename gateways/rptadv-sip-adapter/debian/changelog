@@ -1,3 +1,9 @@
+rptadv-sip-adapter (0.1.0~alpha3-2) trixie; urgency=medium
+
+  * Publish the SIP provider from the grouped network-services repository.
+
+ -- RPT Advanced Release Automation <cpeter1207@users.noreply.github.com>  Wed, 30 Dec 2026 19:48:06 +0000
+
 rptadv-sip-adapter (0.1.0~alpha3-1) trixie; urgency=medium
 
   * Verify the merged pull request, native job attempts and checkout

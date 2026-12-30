@@ -1,19 +1,19 @@
 #!/bin/bash
 set -euo pipefail
 tag=$GITHUB_REF_NAME
-[[ $tag =~ ^(asl|echolink|phone|webrtc|librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
+[[ $tag =~ ^(asl|echolink|phone|webrtc|librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter|rptadv-sip-adapter)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
 gateway=${BASH_REMATCH[1]}
 version=$(dpkg-parsechangelog -l"gateways/$gateway/debian/changelog" -SVersion)
 upstream=${version%-*}
 test "${upstream/\~/-}" = "${tag#*/v}"
 name=rpt-advanced-$gateway-gateway
 case "$gateway" in
-  librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter) name=$gateway ;;
+  librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter|rptadv-sip-adapter) name=$gateway ;;
 esac
 mkdir release
 for arch in amd64 arm64; do
   packages=("$name" "$name-dbgsym")
-  if [[ $gateway == librptadvecholink || $gateway == librptadviax2 ]]; then
+  if [[ $gateway == librptadvecholink || $gateway == librptadviax2 || $gateway == rptadv-sip-adapter ]]; then
     mapfile -t packages < <(sed -n 's/^Package: //p' "gateways/$gateway/debian/control")
     test "${#packages[@]}" = 2
   elif [[ $gateway == rpt-advanced-resolver-adapter ]]; then
@@ -31,6 +31,10 @@ for arch in amd64 arm64; do
     cp "$deb" "release/${package}_${version//\~/.}_${arch}.deb"
   done
 done
+if [[ $gateway == rptadv-sip-adapter ]]; then
+  cp "amd64/$gateway-debian-source.tar.gz" release/
+  exit
+fi
 if [[ $gateway == rpt-advanced-resolver-adapter ]]; then
   cp "amd64/$gateway-$version.tar.gz" release/
   exit
