@@ -899,8 +899,7 @@ dependencies = [
 
 [[package]]
 name = "rptadv-gateway-pcm-sdk"
-version = "0.1.0-alpha3"
-source = "git+https://github.com/cpeter1207/rpt-advanced-asl-gateway?rev=44187236bd644b2adb87bb0c0a14ba61ff0fd73f#44187236bd644b2adb87bb0c0a14ba61ff0fd73f"
+version = "0.1.0-alpha7"
 dependencies = [
  "bindgen",
  "libloading",

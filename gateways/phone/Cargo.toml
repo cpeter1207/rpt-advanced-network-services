@@ -22,7 +22,7 @@ nix = { version = "0.26", default-features = false, features = ["user", "fs"] }
 rptadv-private-phone-host = { path = "rust/private-phone-host" }
 rptadv-json.workspace = true
 rptadv-station-ipc = { path = "rust/station-ipc" }
-rptadv-gateway-media-sdk = { package = "rptadv-gateway-pcm-sdk", git = "https://github.com/cpeter1207/rpt-advanced-asl-gateway", rev = "0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760" }
+rptadv-gateway-media-sdk = { package = "rptadv-gateway-pcm-sdk", path = "/usr/share/rpt-advanced/sdk/gateway-pcm-sdk" }
 rustix = { version = "1.1", features = ["time", "fs"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
