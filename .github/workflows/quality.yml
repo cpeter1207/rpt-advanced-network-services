@@ -44,6 +44,10 @@ jobs:
       - run: bash tools/qualify-gateway.sh quality "${{ matrix.gateway }}"
         env:
           CACHED_QUALITY_IMAGE: ${{ steps.compiler.outputs.image }}
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/finish-compiler-cache@main
+        with:
+          checkout: gateways/${{ matrix.gateway }}
+          image: ${{ steps.compiler.outputs.image }}
   native:
     needs: [changes, static]
     strategy:
@@ -92,3 +96,7 @@ jobs:
           docker run --rm --volume "$PWD/qualified:/candidate:ro" \
             --volume "$PWD/tools/check-independent-gateway-upgrade.sh:/upgrade.sh:ro" \
             ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh "${{ matrix.gateway }}"
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/finish-compiler-cache@main
+        with:
+          checkout: gateways/${{ matrix.gateway }}
+          image: ${{ steps.compiler.outputs.image }}
