@@ -30,7 +30,8 @@ jobs:
           path: production
       - uses: actions/checkout@v7
         with:
-          repository: cpeter1207/rpt_advanced-workflows
+          repository: cpeter1207/rptadv-shared-library-workflows
+          ref: caf3b63f0282b4cc03079acd63136e09330d4b47
           path: workflow-tools
       - name: Measure production coverage in the pinned native quality image
         env:
