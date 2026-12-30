@@ -1,0 +1,58 @@
+rpt-advanced-asl-gateway (0.1.0~alpha7-1) trixie; urgency=medium
+
+  * Check an RF command target through a prepared number grant without
+    originating an IAX call. Keep the destination address inside the worker.
+
+ -- Codex <codex@localhost>  Wed, 30 Dec 2026 15:20:42 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha6-1) trixie; urgency=medium
+
+  * Resolve outbound node numbers in the dial worker using the selected
+    account's directory policy and the packaged resolver adapter.
+  * Require confirmation of the selected call after lookup and before
+    signaling. Keep the local PCM interface unchanged.
+
+ -- Codex <codex@localhost>  Sun, 27 Dec 2026 23:20:00 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha5-1) trixie; urgency=medium
+
+  * Supervise the listener, outbound dial and registration workers with
+    systemd readiness and watchdog notifications from the control loop.
+    Preserve station authorization, command deadlines and the PCM ABI.
+
+ -- Codex <codex@localhost>  Mon, 21 Dec 2026 03:55:00 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha4-1) trixie; urgency=medium
+
+  * Add the optional ASL radio ingress profile to scheduled dial and
+    listen calls. Preserve the original audio and text profiles.
+  * Require IAX2 alpha17 for original voice and rendered packet
+    observations. Keep the existing PCM ABI and timing limits.
+
+ -- Codex <codex@localhost>  Sun, 20 Dec 2026 22:56:00 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha3-1) trixie; urgency=medium
+
+  * Add optional timed receive PCM and a separate ordered release sideband
+    while preserving the version-one PCM ABI prefix and legacy routes.
+  * Verify the optional interfaces and mixed-version ordinary audio on
+    the packaged native PCM runtime. Existing worker activation is unchanged.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Sat, 19 Dec 2026 01:44:51 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha2-1) trixie; urgency=medium
+
+  * Package the versioned station PCM ABI as a passive runtime and matching
+    development package, without changing the gateway wire protocol.
+  * Check the packaged SONAME, public header and actual bidirectional
+    transport, including signaling, scheduled audio and lease expiry.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 17 Dec 2026 15:22:34 +0000
+
+rpt-advanced-asl-gateway (0.1.0~alpha1-1) trixie; urgency=medium
+
+  * Stage the AllStarLink listener, HTTPS registrar and disabled socket.
+  * Require a fresh station grant for each incoming or outbound PCM call.
+  * Reuse the IAX2, codec and jitter providers from the signed archive.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 15 Dec 2026 22:40:00 +0000
