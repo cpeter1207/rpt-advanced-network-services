@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13), cargo (>= 1.88), rustc (>= 1.88),
  pkg-config, libssl-dev, libclang-dev,
- librptadv-gateway-pcm-dev (>= 0.1.0~alpha3-1) <!pkg.rpt-advanced-webrtc-gateway.sdk>,
+ librptadv-gateway-pcm-dev (>= 0.1.0~alpha7-2) <!pkg.rpt-advanced-webrtc-gateway.sdk>,
  librptadv-codec-dev (>= 0.1.0~alpha2) <!pkg.rpt-advanced-webrtc-gateway.sdk>,
  librptadv-jitter-adapter-dev (>= 0.1.0~alpha30-1) <!pkg.rpt-advanced-webrtc-gateway.sdk>,
  python3 <!nocheck>, openssl <!nocheck>, coturn <!nocheck>, iproute2 <!nocheck>,

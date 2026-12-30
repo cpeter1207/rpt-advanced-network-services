@@ -6,7 +6,7 @@ resolver = "3"
 edition = "2024"
 license = "GPL-2.0-or-later"
 rust-version = "1.88"
-version = "0.1.0-alpha3"
+version = "0.1.0-alpha4"
 
 [workspace.dependencies]
 rptadv-station-ipc = { git = "https://github.com/cpeter1207/rpt_advanced.git", rev = "ae366ea4fec7d1fd5d397ee31dae68bbc61ca37b" }
@@ -27,7 +27,7 @@ rptadv-codec-client = { git = "https://github.com/cpeter1207/rptadv-codec-adapte
 libloading = "0.8"
 nix = { version = "0.26", default-features = false, features = ["user"] }
 rptadv-echo-ipc = { path = "rust/echo-ipc" }
-rptadv-gateway-pcm-sdk = { git = "https://github.com/cpeter1207/rpt-advanced-asl-gateway", rev = "0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760" }
+rptadv-gateway-pcm-sdk = { path = "/usr/share/rpt-advanced/sdk/gateway-pcm-sdk" }
 rustix = { version = "1.1", features = ["time"] }
 rptadv-peer-support = { git = "https://github.com/cpeter1207/rpt_advanced.git", rev = "ae366ea4fec7d1fd5d397ee31dae68bbc61ca37b", default-features = false }
 rptadv-station-ipc.workspace = true

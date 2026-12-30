@@ -605,7 +605,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-advanced-echolink-gateway"
-version = "0.1.0-alpha3"
+version = "0.1.0-alpha4"
 dependencies = [
  "libloading",
  "nix",
@@ -643,8 +643,7 @@ dependencies = [
 
 [[package]]
 name = "rptadv-gateway-pcm-sdk"
-version = "0.1.0-alpha2"
-source = "git+https://github.com/cpeter1207/rpt-advanced-asl-gateway?rev=0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760#0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760"
+version = "0.1.0-alpha7"
 dependencies = [
  "bindgen",
  "libloading",

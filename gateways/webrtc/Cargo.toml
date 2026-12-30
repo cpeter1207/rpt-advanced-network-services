@@ -1,6 +1,6 @@
 [package]
 name = "rpt-advanced-webrtc-gateway"
-version = "0.1.0-alpha4"
+version = "0.1.0-alpha5"
 rust-version = "1.88"
 edition = "2024"
 license = "GPL-2.0-or-later"
@@ -31,5 +31,4 @@ turn-client-rustls = { git = "https://github.com/cpeter1207/rpt_advanced", rev =
 
 [dependencies.rptadv-gateway-media-sdk]
 package = "rptadv-gateway-pcm-sdk"
-git = "https://github.com/cpeter1207/rpt-advanced-asl-gateway"
-rev = "44187236bd644b2adb87bb0c0a14ba61ff0fd73f"
+path = "/usr/share/rpt-advanced/sdk/gateway-pcm-sdk"

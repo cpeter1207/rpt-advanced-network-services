@@ -558,7 +558,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "rpt-advanced-phone-gateway"
-version = "0.1.0-alpha3"
+version = "0.1.0-alpha4"
 dependencies = [
  "base64",
  "nix",
@@ -586,8 +586,7 @@ dependencies = [
 
 [[package]]
 name = "rptadv-gateway-pcm-sdk"
-version = "0.1.0-alpha2"
-source = "git+https://github.com/cpeter1207/rpt-advanced-asl-gateway?rev=0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760#0f4b9e8d8cd0196e122d977d2bb4ea7a1133a760"
+version = "0.1.0-alpha7"
 dependencies = [
  "bindgen",
  "libloading",
@@ -613,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "rptadv-private-phone-host"
-version = "0.1.0-alpha3"
+version = "0.1.0-alpha4"
 dependencies = [
  "bindgen",
  "libc",
@@ -630,7 +629,7 @@ dependencies = [
 
 [[package]]
 name = "rptadv-station-ipc"
-version = "0.1.0-alpha3"
+version = "0.1.0-alpha4"
 dependencies = [
  "rptadv-json",
  "rustix",

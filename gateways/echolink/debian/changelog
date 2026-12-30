@@ -1,3 +1,9 @@
+rpt-advanced-echolink-gateway (0.1.0~alpha4-1) trixie; urgency=medium
+
+  * Build against the packaged PCM SDK from the grouped AllStarLink release.
+
+ -- RPT Advanced Release Automation <cpeter1207@users.noreply.github.com>  Wed, 30 Dec 2026 19:36:26 +0000
+
 rpt-advanced-echolink-gateway (0.1.0~alpha3-2) trixie; urgency=medium
 
   * Publish the independently qualified package from the grouped repository.
