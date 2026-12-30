@@ -3,6 +3,7 @@
 mod dial;
 mod group;
 mod inbound;
+mod routes;
 mod selection;
 mod sideband;
 
@@ -99,9 +100,8 @@ async fn run() -> Option<()> {
     let socket = UnixStream::from(std::io::stdin().as_fd().try_clone_to_owned().ok()?);
     socket.set_nonblocking(true).ok()?;
     let stream = tokio::net::UnixStream::from_std(socket).ok()?;
-    let (mut control, mut selection) = timeout(EXCHANGE, authorize(stream, uid, role))
-        .await
-        .ok()??;
+    let prepare = authorize(stream, uid, role, Path::new(&directory));
+    let (mut control, mut selection) = timeout(EXCHANGE, prepare).await.ok()??;
     let ticket = selection.authority.map(|row| row.generation);
     reply(
         &mut control,
@@ -139,6 +139,7 @@ async fn authorize(
     stream: tokio::net::UnixStream,
     uid: u32,
     role: Role,
+    directory: &Path,
 ) -> Option<(Control, Selection)> {
     let mut control = Control::negotiate(stream, uid).await.ok()?;
     let worker = Uuid::new_v4();
@@ -150,7 +151,10 @@ async fn authorize(
     }
     control.send(&hello).await.ok()?;
     let frame = control.receive_bytes().await.ok()?;
-    let selection = Selection::decode(&frame, worker, role)?;
+    let mut selection = Selection::decode(&frame, worker, role)?;
+    if let Some(bytes) = selection.route_bytes.take() {
+        selection.routes = Some(routes::Routes::receive(&mut control, bytes, directory).await?);
+    }
     Some((control, selection))
 }
 

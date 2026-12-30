@@ -16,13 +16,16 @@ dynamically. Jitter code stays in its signed provider. The registrar's
 bounded DNS worker receives no credentials. The station controls account
 selection, configuration and authority to register.
 
-The worker admits each peer only after a fresh station decision. Outbound
-calls need a numeric destination and a resolved address. Incoming calls
-need approval of the numeric label and observed source IP. Each call
-needs its own PCM endpoint. A listener grant confers no dialing,
-routing or radio authority. Product callbacks, Asterisk channels and
-station mix-minus stay with their current owners. The experimental
-client leaves both active host selections unchanged.
+The worker admits each peer only after a fresh station decision. For a
+new outbound call the station chooses the account and supplies the node
+number. The dial worker selects the route and resolves the address. It
+waits for confirmation that the station still authorizes the call before
+sending IAX2. The original address-based operation remains available to
+older stations on a separate grant. Incoming calls require approval of
+the numeric label and observed source IP. Each call needs its own PCM
+endpoint. A listener grant confers no dialing, routing or radio authority.
+Product callbacks, Asterisk channels and station mix-minus stay with their
+current owners. The experimental client leaves both host selections intact.
 
 The workspace carries the controller API bridge's station IPC and the
 phone gateway's PCM crate pending independent delivery. The JSON decoder
@@ -86,7 +89,7 @@ EOF, invalid input, stale grants and timeouts retire this selection without
 a success receipt. An interrupted operation is indeterminate. The station
 must reconcile worker termination before authorizing a fresh owner.
 
-## Explicit outbound call
+## Legacy outbound call with an explicit address
 
 On an active selection the station can use the same grant with an
 `op` object containing `dial`. Supply a fresh `endpoint` UUID, `sequence`
@@ -192,12 +195,47 @@ receives one connected Unix stream and starts with `--dial-only`.
 The listener and registrar use separate service roles. Package
 installation leaves each endpoint inactive.
 
-For outbound calls, require a hello containing the worker UUID and
-`"role":"dial"`. Request `prepare_dial` for the original station and
+For either dial mode, require a hello containing the worker UUID and
+`"role":"dial"`. Use `prepare_number` for new calls. Older stations use
+`prepare_dial` with an explicit address. Both select the original station and
 account with its resolved codec order and no registrar. This worker
 reserves no station UDP port. After activation it accepts one `dial`
 request using `asl-v2`. It refuses inbound offers, any second attempt,
 and credentials. A new call needs a fresh connection and grant.
+
+### Dial by node number
+
+Use `prepare_number` with the gateway package and its resolver adapter.
+Use the dial worker and grant described above. Include the account's local
+node, port and codecs, omit the registrar and supply `route_bytes` at the
+top level. Send that many bytes of UTF-8 JSON in 8192-byte frames, with
+only the last frame permitted to be shorter. The limit is 8 MiB. The
+worker acknowledges preparation after accepting the entire snapshot.
+
+The snapshot contains the account's `method` (0 for DNS then file, 1 for
+DNS, 2 for file), `registered` (exact node strings mapped to host and port),
+`contents` (the upload, otherwise null) and `file_available` (the station
+can supply a bound file). An empty upload masks the file. Static entries
+take priority. Keep paths and credentials out of the snapshot.
+
+Only a permitted file fallback can produce a `directory` receipt for the
+original grant, endpoint and sequence. Reply once with the identical grant
+and `op.directory` containing the same endpoint, sequence and byte count
+(`bytes`). Send the authorized UTF-8 file in the same bounded frames,
+without a path. Zero bytes means an empty file. Close on read failure,
+withdrawal or expiry. The worker resumes the pending lookup without
+repeating DNS. The original setup deadline still applies.
+
+After activation, send the original digit string in `destination` and
+omit `address`. The worker resolves the destination and returns `resolved`
+with the grant, endpoint and sequence. Recheck the selected account and
+call authority before replying on the same connection. Echo the complete
+grant with an `op.confirm_route` object containing the original `endpoint` and
+`sequence`. Send no address or directory entry in this step. Close the stream
+if the selection is stale or cancelled. A confirmation must match the
+pending lookup and arrive before expiry. Only then can the gateway start
+the call. A resolved receipt alone never authorizes audio. Follow the
+usual answered and attached exchange before publishing a peer.
 
 Set `"lease":"supervised"` to permit an ongoing managed link. The
 absolute deadline then limits setup, and both the answered and attached
