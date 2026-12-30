@@ -322,3 +322,85 @@ fn a_complete_row_in_an_interrupted_file_cannot_reach_confirmation() {
     assert_eq!(control.read(&mut [0; 1]).unwrap(), 0);
     quiet(&peer);
 }
+
+#[test]
+fn rf_target_check_returns_only_membership_and_never_originates() {
+    let udp = capture();
+    let routes = json!({"method":2, "registered":{"55553":{"host":"127.0.0.1",
+        "port":udp.local_addr().unwrap().port()}},"contents":"", "file_available":false});
+    for (number, expected) in [("55553", "verified"), ("055553", "refused")] {
+        let (worker, mut station, grant) = prepare_number(&serde_json::to_vec(&routes).unwrap());
+        assert_eq!(
+            receive(&mut station),
+            json!({"grant":grant,"state":"prepared"})
+        );
+        let endpoint = Uuid::new_v4();
+        command(
+            &mut station,
+            json!({"grant":grant,"op":{"check_target":{
+                "endpoint":endpoint,"destination":number,"expires":now_ns()+7_000_000_000u64
+            }}}),
+        );
+        if expected == "verified" {
+            assert_eq!(
+                receive(&mut station),
+                json!({"grant":grant,"endpoint":endpoint,
+                "sequence":1,"state":"resolved"})
+            );
+            command(
+                &mut station,
+                json!({"grant":grant,"op":{"confirm_route":{
+                    "endpoint":endpoint,"sequence":1
+                }}}),
+            );
+        }
+        assert_eq!(
+            receive(&mut station),
+            json!({"grant":grant,"endpoint":endpoint,
+            "sequence":1,"state":expected})
+        );
+        finish(worker, true);
+        quiet(&udp);
+    }
+}
+
+#[test]
+fn rf_target_check_rejects_unusable_requests_without_originating() {
+    let udp = capture();
+    let routes = json!({"method":2,"registered":{"55553":{"host":"127.0.0.1",
+        "port":udp.local_addr().unwrap().port()}},"contents":"", "file_available":false});
+    for (endpoint, destination, expires) in [
+        (Uuid::nil(), "55553", now_ns() + 7_000_000_000),
+        (Uuid::new_v4(), "55553", now_ns()),
+        (Uuid::new_v4(), "55553", u64::MAX),
+        (Uuid::new_v4(), "", now_ns() + 7_000_000_000),
+    ] {
+        let (worker, mut station, grant) = prepare_number(&serde_json::to_vec(&routes).unwrap());
+        assert_eq!(receive(&mut station)["state"], "prepared");
+        command(
+            &mut station,
+            json!({"grant":grant,"op":{"check_target":{
+                "endpoint":endpoint,"destination":destination,"expires":expires
+            }}}),
+        );
+        finish(worker, false);
+        quiet(&udp);
+    }
+}
+
+#[test]
+fn prepared_listener_declines_a_command_target_check() {
+    let (worker, mut station, grant) = negotiate();
+    command(&mut station, prepare(&grant, 4569));
+    assert_eq!(
+        receive(&mut station),
+        json!({"grant":grant,"state":"prepared"})
+    );
+    command(
+        &mut station,
+        json!({"grant":grant,"op":{"check_target":{
+            "endpoint":Uuid::new_v4(),"destination":"55553","expires":now_ns()+7_000_000_000u64
+        }}}),
+    );
+    finish(worker, false);
+}

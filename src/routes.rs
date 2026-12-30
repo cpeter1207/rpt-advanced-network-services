@@ -129,6 +129,38 @@ async fn receive_blocks(control: &mut Control, length: usize) -> Option<Zeroizin
 }
 
 /// Never hold the call setup loop in libc. A dropped lookup task cannot dial.
+/// Verify an RF command target without activating a listener or creating a call.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TargetCheck {
+    endpoint: uuid::Uuid,
+    destination: String,
+    expires: u64,
+}
+
+impl TargetCheck {
+    pub(super) async fn check(
+        self,
+        control: &mut Control,
+        selection: &crate::Selection,
+    ) -> Option<Value> {
+        let now = now_ns();
+        if self.endpoint.is_nil() || self.expires <= now || self.expires > now + 600_000_000_000 {
+            return None;
+        }
+        let number = Destination::parse(self.destination)?;
+        let routes = selection.routes.as_ref()?.clone();
+        let mut receipt = json!({"grant":selection.grant,"endpoint":self.endpoint,"sequence":1});
+        let resolved = resolve(control, routes, &number, receipt.clone(), self.expires).await?;
+        receipt["state"] = json!(if resolved.is_some() {
+            "verified"
+        } else {
+            "refused"
+        });
+        Some(receipt)
+    }
+}
+
 /// Revalidate the caller's selection after lookup and before starting IAX.
 pub(super) async fn resolve(
     control: &mut Control,

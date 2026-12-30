@@ -109,6 +109,7 @@ fn parse<'a, T: Deserialize<'a>>(bytes: &'a [u8]) -> Option<T> {
     if let BorrowedChildren::Object(op) = &fields.get("op")?.children {
         let action = op
             .get("dial")
+            .or_else(|| op.get("check_target"))
             .or_else(|| op.get("listen"))
             .or_else(|| op.get("playout"))
             .or_else(|| op.get("transition"))?;
@@ -283,6 +284,7 @@ impl Selection {
 #[serde(rename_all = "snake_case")]
 pub(super) enum Action {
     Activate,
+    CheckTarget(crate::routes::TargetCheck),
     Dial(crate::dial::Request),
     Listen(crate::dial::Request),
     Playout(crate::dial::Edit),

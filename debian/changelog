@@ -1,3 +1,10 @@
+rpt-advanced-asl-gateway (0.1.0~alpha7-1) trixie; urgency=medium
+
+  * Check an RF command target through a prepared number grant without
+    originating an IAX call. Keep the destination address inside the worker.
+
+ -- Codex <codex@localhost>  Wed, 30 Dec 2026 15:20:42 +0000
+
 rpt-advanced-asl-gateway (0.1.0~alpha6-1) trixie; urgency=medium
 
   * Resolve outbound node numbers in the dial worker using the selected

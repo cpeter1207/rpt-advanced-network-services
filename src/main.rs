@@ -119,6 +119,9 @@ async fn run() -> Option<()> {
             }
             Some(withdrawn(&selection.grant))
         }
+        Action::CheckTarget(request) if role == Role::Dial => {
+            request.check(&mut control, &selection).await
+        }
         Action::Activate if role == Role::Registration => {
             register(&mut control, &mut selection).await
         }
@@ -251,7 +254,7 @@ async fn lease(
         progress(&mut last);
         report = match action {
             Action::Withdraw => return Some(withdrawn(&selection.grant)),
-            Action::Activate => return None,
+            Action::Activate | Action::CheckTarget(_) => return None,
             Action::Observe => true,
             Action::Transition(update) => {
                 let (ticket, state) = selection
