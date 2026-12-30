@@ -1,0 +1,23 @@
+rpt-advanced-echolink-gateway (0.1.0~alpha3-1) trixie; urgency=medium
+
+  * Require the provider that distinguishes a missing node from a stalled
+    directory connection.
+  * Exercise cancellation, retry and independent audio during a pending dial.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 29 Dec 2026 17:22:50 +0000
+
+rpt-advanced-echolink-gateway (0.1.0~alpha2-1) trixie; urgency=medium
+
+  * Support the station-configured audio inactivity timeout for Direct accounts.
+  * Require the released EchoLink provider with the timing companion ABI.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Sat, 19 Dec 2026 05:08:56 +0000
+
+rpt-advanced-echolink-gateway (0.1.0~alpha1-1) trixie; urgency=medium
+
+  * Install the EchoLink worker and station-only socket inactive.
+  * Retain Direct and standard Proxy with independently scoped credentials.
+  * Retain native accounts through reversible station activation.
+  * Use the released provider, common PCM SDK, codec, control and jitter libraries.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 15 Dec 2026 23:40:00 +0000

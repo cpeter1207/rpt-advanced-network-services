@@ -1,0 +1,63 @@
+name: Required quality
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      gateways: ${{ steps.changes.outputs.gateways }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          gateways=$(python3 tools/changed-gateways.py "$BASE" HEAD)
+          echo "gateways=$gateways" >> "$GITHUB_OUTPUT"
+  static:
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        gateway: ${{ fromJSON(needs.changes.outputs.gateways) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: cpeter1207/rpt_advanced-workflows
+          ref: c903410c09fba6cb32a8a0a646c59ce6f418d1e9
+          path: workflow-tools
+          persist-credentials: false
+      - run: bash tools/qualify-gateway.sh quality "${{ matrix.gateway }}"
+  native:
+    needs: [changes, static]
+    strategy:
+      fail-fast: false
+      matrix:
+        gateway: ${{ fromJSON(needs.changes.outputs.gateways) }}
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: cpeter1207/rpt_advanced-workflows
+          ref: c903410c09fba6cb32a8a0a646c59ce6f418d1e9
+          path: workflow-tools
+          persist-credentials: false
+      - run: bash tools/qualify-gateway.sh native "${{ matrix.gateway }}" "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.arch == 'amd64'
+        with:
+          name: coverage-${{ matrix.gateway }}-${{ matrix.arch }}
+          path: gateways/${{ matrix.gateway }}/build/coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.gateway }}-${{ matrix.arch }}
+          path: gateways/${{ matrix.gateway }}/build/debian-source/*.deb
+          if-no-files-found: error
