@@ -8,4 +8,4 @@ permissions:
   pull-requests: read
 jobs:
   promote:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-release.yml@a54a6f28aa7962919e24524cd413399431b04d5b
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-release.yml@a15883d5d9cd07220a59fc2efa0cf1fcab170e7e

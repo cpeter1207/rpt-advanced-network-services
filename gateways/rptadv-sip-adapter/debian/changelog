@@ -1,0 +1,25 @@
+rptadv-sip-adapter (0.1.0~alpha3-2) trixie; urgency=medium
+
+  * Publish the SIP provider from the grouped network-services repository.
+
+ -- RPT Advanced Release Automation <cpeter1207@users.noreply.github.com>  Wed, 30 Dec 2026 19:48:06 +0000
+
+rptadv-sip-adapter (0.1.0~alpha3-1) trixie; urgency=medium
+
+  * Verify the merged pull request, native job attempts and checkout
+    parents when GitHub omits the run's pull request list after merge.
+
+ -- Codex <codex@users.noreply.github.com>  Sun, 20 Dec 2026 19:12:00 +0000
+
+rptadv-sip-adapter (0.1.0~alpha2-1) trixie; urgency=medium
+
+  * Include the tagged Debian source URL and SHA-256 digest in the release
+    manifest so the SD image builder can verify the corresponding source.
+
+ -- Codex <codex@users.noreply.github.com>  Sun, 20 Dec 2026 19:00:00 +0000
+
+rptadv-sip-adapter (0.1.0~alpha1-1) trixie; urgency=medium
+
+  * Package the existing SIP adapter independently from the controller.
+
+ -- RPT Advanced contributors <cpeter1207@users.noreply.github.com>  Thu, 17 Dec 2026 00:00:00 +0000

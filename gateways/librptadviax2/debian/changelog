@@ -1,0 +1,152 @@
+librptadviax2 (0.1.0~alpha18) unstable; urgency=medium
+
+  * Publish the existing provider from the grouped network-services repository.
+
+ -- RPT Advanced Release Automation <cpeter1207@users.noreply.github.com>  Wed, 30 Dec 2026 19:46:10 +0000
+
+librptadviax2 (0.1.0~alpha17) unstable; urgency=medium
+
+  * Expose optional ordinary radio ingress and rendered packet observations
+    while retaining the existing client and async descriptor prefixes.
+  * Correlate original voice with explicit unkey events across jitter
+    buffering and partial output. Preserve the Rust 1.85 minimum.
+
+ -- Codex <codex@localhost>  Sun, 20 Dec 2026 16:04:28 -0600
+
+librptadviax2 (0.1.0~alpha16) unstable; urgency=medium
+
+  * Add optional ordered IAX2 codec catalogs and numeric peer overrides.
+  * Negotiate exact signed-linear sample rates with compatible peers while
+    preserving standard codec fallback and the released ABI 2 prefixes.
+
+ -- Codex <codex@localhost>  Fri, 04 Dec 2026 10:16:00 -0600
+
+librptadviax2 (0.1.0~alpha15) unstable; urgency=medium
+
+  * License first-party code under GPL-2.0-or-later and publish image release metadata.
+
+ -- Codex <codex@localhost>  Fri, 04 Dec 2026 07:45:00 -0600
+
+librptadviax2 (0.1.0~alpha14) unstable; urgency=medium
+
+  * Expose an optional nonmutating negotiated IAX format query for existing peers.
+  * Preserve the ABI 2 descriptor prefix, SONAME 2 and all media custody behavior.
+
+ -- codex <codex@localhost>  Sat, 14 Nov 2026 12:00:00 +0000
+
+librptadviax2 (0.1.0~alpha13) unstable; urgency=medium
+
+  * Add opt-in bounded protocol service while private phone source delivery is
+    refused, allowing real acknowledgments to complete transmit retirement.
+  * Reuse the existing timed-poll slot with an 80-byte ABI 2 request; preserve
+    client/server descriptors, ordinary timed ABI 1 behavior and SONAME 2.
+  * Preserve selected-source order, original receive age and fixed queue limits;
+    reject unsupported private media and fail closed on capacity or terminal loss.
+  * Document alpha13 package negotiation and retain measured ownership,
+    allocation, clock-loss and real-acknowledgment regression evidence.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 12 Nov 2026 14:16:00 +0000
+
+librptadviax2 (0.1.0~alpha12) unstable; urgency=medium
+
+  * Add reserved preparation and allocation-free commit/abort for complete
+    multi-listener numeric and provider-account configuration replacements.
+  * Preserve unchanged admission lifetimes and all existing call generations
+    when preparation fails or is abandoned.
+  * Extend the optional server ABI 2 tail while preserving the alpha11 prefix
+    and SONAME 2; consumers must require the complete transaction capability.
+  * Reduce retained pending authentication and poll work from 504 to 384 bytes
+    without per-poll allocation or duplicate account identity strings.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Wed, 11 Nov 2026 22:47:55 +0000
+
+librptadviax2 (0.1.0~alpha11) unstable; urgency=medium
+
+  * Add configured provider registration, authenticated incoming calls and
+    outgoing calls on the same listener, with exact account-generation ownership.
+  * Preserve genuine receive age through bounded media queues and expose a sized
+    timed-poll tail with explicit downstream media-retirement acknowledgments.
+  * Add deadline-bound G.711 phone transmission using Mini frames and reliable
+    empty codec markers, with independent egress retirement and expiry results.
+  * Preserve numeric ASL behavior and verify the public C ABI, both G.711 modes,
+    registration, rejection, media and cleanup against an independent Asterisk.
+  * Update the pinned Tokio dependency to 1.54.1 while retaining Rust 1.85.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 10 Nov 2026 12:40:00 +0000
+
+librptadviax2 (0.1.0~alpha10) unstable; urgency=medium
+
+  * Add a sized optional provider-account dial tail with distinct credentials.
+  * Preserve provider destinations, caller names, context and numeric ASL dialing.
+  * Reuse existing codec, reliable-session, async and peer cleanup ownership.
+  * Verify call-token/MD5 setup, audio echo and rejection with an independent PBX.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Mon, 09 Nov 2026 22:25:51 +0000
+
+librptadviax2 (0.1.0~alpha9) unstable; urgency=medium
+
+  * Publish client/server ABI 2 with retained neutral codec catalogs.
+  * Keep native codec concealment enabled before shared-ring fallback.
+  * Separate encoded byte counts, source frames, and packet timestamps.
+  * Preserve the asynchronous executor and peer-observation ABI 1.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 27 Oct 2026 08:00:00 -0500
+
+librptadviax2 (0.1.0~alpha8) unstable; urgency=medium
+
+  * Ignore validated empty voice packets without interrupting linked audio.
+  * Log the first unexpected peer termination with protocol sequence details.
+  * Preserve the existing client, async, and packet-jitter ABIs.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Fri, 23 Oct 2026 16:15:00 -0500
+
+librptadviax2 (0.1.0~alpha7) unstable; urgency=medium
+
+  * Add prepared-media submission, readiness wake, and owner deadlines.
+  * Isolate socket backpressure and admit peers by available resources.
+  * Expose bounded egress counters while retaining observation ABI 1.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 15 Oct 2026 08:00:00 -0500
+
+librptadviax2 (0.1.0~alpha6) unstable; urgency=medium
+
+  * Resume linked voice received after RADIO_UNKEY without requiring a new KEY.
+  * Use 160 ms minimum and 180 ms initial packet-jitter buffering, with a
+    500 ms maximum delay.
+  * Preserve the existing client and packet-jitter ABIs.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Wed, 14 Oct 2026 12:00:00 -0500
+
+librptadviax2 (0.1.0~alpha5) UNRELEASED; urgency=medium
+
+  * Add optional per-peer readiness execution and composed packet-jitter ingress.
+  * Preserve synchronous client/server ABI 1 and ordered protocol control handling.
+  * Answer authorized inbound calls reliably and retain comfort-noise and
+    delayed linked-frame acknowledgement fixes.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 13 Oct 2026 12:00:00 -0500
+
+librptadviax2 (0.1.0~alpha4) unstable; urgency=medium
+
+  * Make source archive generation work from a container-owned checkout.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 08 Oct 2026 16:20:00 -0500
+
+librptadviax2 (0.1.0~alpha3) unstable; urgency=medium
+
+  * Normalize the Debian alpha version when naming the versioned shared object.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 08 Oct 2026 15:40:00 -0500
+
+librptadviax2 (0.1.0~alpha2) unstable; urgency=medium
+
+  * Publish radio-key and radio-unkey events through the client poll ABI.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 08 Oct 2026 00:00:00 -0500
+
+librptadviax2 (0.1.0~alpha1) unstable; urgency=medium
+
+  * Publish the first versioned C client ABI with SONAME 1.
+  * Split runtime shared object and development header packages.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 06 Oct 2026 12:00:00 -0500
