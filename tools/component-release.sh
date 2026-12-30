@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+tag=$GITHUB_REF_NAME
+[[ $tag =~ ^(asl|echolink|phone|webrtc)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
+gateway=${BASH_REMATCH[1]}
+version=$(dpkg-parsechangelog -l"gateways/$gateway/debian/changelog" -SVersion)
+upstream=${version%-*}
+test "${upstream/\~/-}" = "${tag#*/v}"
+name=rpt-advanced-$gateway-gateway
+mkdir release
+for arch in amd64 arm64; do
+  packages=("$name" "$name-dbgsym")
+  if [[ $gateway == asl ]]; then
+    packages+=(librptadv-gateway-pcm1 librptadv-gateway-pcm1-dbgsym librptadv-gateway-pcm-dev)
+  fi
+  for package in "${packages[@]}"; do
+    deb="$arch/${package}_${version}_${arch}.deb"
+    test "$(dpkg-deb -f "$deb" Package)" = "$package"
+    test "$(dpkg-deb -f "$deb" Version)" = "$version"
+    test "$(dpkg-deb -f "$deb" Architecture)" = "$arch"
+    cp "$deb" "release/${package}_${version//\~/.}_${arch}.deb"
+  done
+done
+git archive --format=tar.gz --prefix="$name/" -o "release/$name-${version//\~/.}.tar.gz" "HEAD:gateways/$gateway"
