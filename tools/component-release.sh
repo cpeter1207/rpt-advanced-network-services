@@ -12,6 +12,8 @@ for arch in amd64 arm64; do
   packages=("$name" "$name-dbgsym")
   if [[ $gateway == asl ]]; then
     packages+=(librptadv-gateway-pcm1 librptadv-gateway-pcm1-dbgsym librptadv-gateway-pcm-dev)
+  elif [[ $gateway == echolink ]]; then
+    packages+=(librptadv-echo-ipc-dev)
   fi
   for package in "${packages[@]}"; do
     deb="$arch/${package}_${version}_${arch}.deb"

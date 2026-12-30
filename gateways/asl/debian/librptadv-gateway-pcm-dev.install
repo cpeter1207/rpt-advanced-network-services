@@ -1,2 +1,3 @@
 usr/lib/*/librptadv_gateway_pcm.so
 usr/include/rptadv_gateway_pcm_v1.h
+usr/share/rpt-advanced/sdk/gateway-pcm-sdk
