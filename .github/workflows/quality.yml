@@ -17,7 +17,7 @@ permissions:
 jobs:
   quality:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coverage_only) }}
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@ci/codec-provider-image
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@caf3b63f0282b4cc03079acd63136e09330d4b47
     with:
       code_ref: ${{ github.sha }}
       full: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
