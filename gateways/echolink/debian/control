@@ -28,3 +28,11 @@ Description: supervised RPT Advanced EchoLink account worker
  A station-authenticated Unix stream controls dormant preparation, activation,
  rollback, observation and withdrawal. Both units are installed inactive.
  An account grant supplies no QSO, routing or radio authority.
+
+Package: librptadv-echo-ipc-dev
+Section: libdevel
+Architecture: any
+Depends: ${misc:Depends}
+Description: typed Rust interface for the EchoLink gateway IPC protocol
+ Provides the station client with the message types and exchange helpers for
+ the independently installed EchoLink gateway.

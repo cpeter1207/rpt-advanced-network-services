@@ -18,3 +18,8 @@ override_dh_installsystemd:
 
 override_dh_auto_clean:
 	$(MAKE) clean
+
+execute_after_dh_auto_install:
+	mkdir -p debian/tmp/usr/share/rpt-advanced/sdk/gateway-pcm-sdk
+	cp -r rust/gateway-pcm-sdk/src rust/gateway-pcm-sdk/build.rs debian/tmp/usr/share/rpt-advanced/sdk/gateway-pcm-sdk/
+	awk -F' = ' 'FNR==NR { if (/^\[/) keep=($$0=="[workspace.package]"); else if (keep) value[$$1]=$$2; next } /\.workspace = true$$/ { sub(/\.workspace$$/,"",$$1); print $$1 " = " value[$$1]; next } { print }' Cargo.toml rust/gateway-pcm-sdk/Cargo.toml > debian/tmp/usr/share/rpt-advanced/sdk/gateway-pcm-sdk/Cargo.toml
