@@ -9,8 +9,8 @@ if [[ $phase == setup ]]; then
             image=ghcr.io/cpeter1207/rptadv-echolink-quality-debian13:latest
             docker pull "$image"
             ;;
-        librptadviax2)
-            image=grouped-iax2-quality:local
+        librptadviax2|rpt-advanced-resolver-adapter)
+            image=grouped-$unit-quality:local
             docker build --pull -t "$image" -f "$root/containers/quality.Dockerfile" "$root/containers"
             ;;
     esac
@@ -29,6 +29,11 @@ bash "$runner" "$CACHED_QUALITY_IMAGE" "$PWD/$root" bash -ec '
     if [[ $1 == amd64 ]]; then make coverage; fi
 ' bash "$3"
 mkdir qualified
+if [[ $unit == rpt-advanced-resolver-adapter ]]; then
+    cp "$root"/build/debian-source/*.deb qualified/
+    if [[ $3 == amd64 ]]; then cp "$root"/build/"$unit"-*.tar.gz qualified/; fi
+    exit
+fi
 version=$(dpkg-parsechangelog -l"$root/debian/changelog" -SVersion)
 while read -r package; do
     cp "$root/build/${package}_${version}_$3.deb" qualified/

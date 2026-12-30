@@ -3,7 +3,7 @@ set -euo pipefail
 phase=$1
 unit=$2
 case "$unit" in
-    librptadvecholink|librptadviax2) exec bash tools/check-provider.sh "$@" ;;
+    librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter) exec bash tools/check-provider.sh "$@" ;;
 esac
 if [[ $phase == setup ]]; then
     bash tools/qualify-gateway.sh image "$unit"

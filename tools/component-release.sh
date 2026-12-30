@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 tag=$GITHUB_REF_NAME
-[[ $tag =~ ^(asl|echolink|phone|webrtc|librptadvecholink|librptadviax2)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
+[[ $tag =~ ^(asl|echolink|phone|webrtc|librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
 gateway=${BASH_REMATCH[1]}
 version=$(dpkg-parsechangelog -l"gateways/$gateway/debian/changelog" -SVersion)
 upstream=${version%-*}
 test "${upstream/\~/-}" = "${tag#*/v}"
 name=rpt-advanced-$gateway-gateway
 case "$gateway" in
-  librptadvecholink|librptadviax2) name=$gateway ;;
+  librptadvecholink|librptadviax2|rpt-advanced-resolver-adapter) name=$gateway ;;
 esac
 mkdir release
 for arch in amd64 arm64; do
@@ -16,6 +16,8 @@ for arch in amd64 arm64; do
   if [[ $gateway == librptadvecholink || $gateway == librptadviax2 ]]; then
     mapfile -t packages < <(sed -n 's/^Package: //p' "gateways/$gateway/debian/control")
     test "${#packages[@]}" = 2
+  elif [[ $gateway == rpt-advanced-resolver-adapter ]]; then
+    packages=(librptadv-system-resolver1 librptadv-system-resolver1-dbgsym librptadv-system-resolver-dev)
   elif [[ $gateway == asl ]]; then
     packages+=(librptadv-gateway-pcm1 librptadv-gateway-pcm1-dbgsym librptadv-gateway-pcm-dev)
   elif [[ $gateway == echolink ]]; then
@@ -29,4 +31,8 @@ for arch in amd64 arm64; do
     cp "$deb" "release/${package}_${version//\~/.}_${arch}.deb"
   done
 done
+if [[ $gateway == rpt-advanced-resolver-adapter ]]; then
+  cp "amd64/$gateway-$version.tar.gz" release/
+  exit
+fi
 git archive --format=tar.gz --prefix="$name/" -o "release/$name-${version//\~/.}.tar.gz" "HEAD:gateways/$gateway"
