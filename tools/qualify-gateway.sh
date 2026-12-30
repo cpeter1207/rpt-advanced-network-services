@@ -5,17 +5,25 @@ key=${2:?gateway}
 arch=${3:-}
 root=$PWD/gateways/$key
 cd "$root"
-case "$key" in
-    asl)
-        image=ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest
-        docker pull "$image"
-        ;;
-    phone|echolink|webrtc)
-        image=grouped-$key-quality:local
-        docker build --pull -t "$image" -f containers/quality.Dockerfile containers
-        ;;
-    *) exit 2 ;;
-esac
+if [[ -n ${CACHED_QUALITY_IMAGE:-} ]]; then
+    image=$CACHED_QUALITY_IMAGE
+else
+    case "$key" in
+        asl)
+            image=ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest
+            docker pull "$image"
+            ;;
+        phone|echolink|webrtc)
+            image=grouped-$key-quality:local
+            docker build --pull -t "$image" -f containers/quality.Dockerfile containers
+            ;;
+        *) exit 2 ;;
+    esac
+fi
+if [[ $phase == image ]]; then
+    echo "image=$image" >> "$GITHUB_OUTPUT"
+    exit 0
+fi
 runner=$GITHUB_WORKSPACE/workflow-tools/tools/run-in-quality-container.sh
 export RPTADV_CONTAINER_PULL=0
 case "$phase" in

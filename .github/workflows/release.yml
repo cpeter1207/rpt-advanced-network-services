@@ -16,6 +16,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/collect-qualified-component@main
       - name: Verify the selected gateway and collect both native package sets
         shell: bash
         run: |
@@ -26,18 +27,9 @@ jobs:
           version=$(dpkg-parsechangelog -l"gateways/$gateway/debian/changelog" -SVersion)
           upstream=${version%-*}
           test "${upstream/\~/-}" = "${tag#*/v}"
-          commit=$(git rev-parse HEAD)
-          git merge-base --is-ancestor "$commit" origin/main
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/pulls" | jq -er --arg sha "$commit" '
-            [.[] | select(.base.ref == "main" and .merged_at and .merge_commit_sha == $sha)] |
-            if length == 1 then .[0].head.sha else error("expected one merged PR") end')
-          run=$(gh run list --workflow quality.yml --event pull_request --commit "$head" --limit 1             --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId')
-          test -n "$run"
           name=rpt-advanced-$gateway-gateway
           mkdir release
           for arch in amd64 arm64; do
-            gh run download "$run" -n "packages-$gateway-$arch" -D "$arch"
-            test "$(cat "$arch/source-tree")" = "$(git rev-parse 'HEAD^{tree}')"
             packages=("$name" "$name-dbgsym")
             if [[ $gateway == asl ]]; then
               packages+=(librptadv-gateway-pcm1 librptadv-gateway-pcm1-dbgsym librptadv-gateway-pcm-dev)
