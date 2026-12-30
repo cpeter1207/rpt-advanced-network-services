@@ -1,0 +1,64 @@
+name: Release gateway
+on:
+  push:
+    tags: ['*/v*']
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the selected gateway and collect both native package sets
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ $tag =~ ^(asl|echolink|phone|webrtc)/v([0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?)$ ]]
+          gateway=${BASH_REMATCH[1]}
+          version=$(dpkg-parsechangelog -l"gateways/$gateway/debian/changelog" -SVersion)
+          upstream=${version%-*}
+          test "${upstream/\~/-}" = "${tag#*/v}"
+          commit=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$commit" origin/main
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/pulls" | jq -er --arg sha "$commit" '
+            [.[] | select(.base.ref == "main" and .merged_at and .merge_commit_sha == $sha)] |
+            if length == 1 then .[0].head.sha else error("expected one merged PR") end')
+          run=$(gh run list --workflow quality.yml --event pull_request --commit "$head" --limit 1             --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId')
+          test -n "$run"
+          name=rpt-advanced-$gateway-gateway
+          mkdir release
+          for arch in amd64 arm64; do
+            gh run download "$run" -n "packages-$gateway-$arch" -D "$arch"
+            test "$(cat "$arch/source-tree")" = "$(git rev-parse 'HEAD^{tree}')"
+            packages=("$name" "$name-dbgsym")
+            if [[ $gateway == asl ]]; then
+              packages+=(librptadv-gateway-pcm1 librptadv-gateway-pcm1-dbgsym librptadv-gateway-pcm-dev)
+            fi
+            for package in "${packages[@]}"; do
+              deb="$arch/${package}_${version}_${arch}.deb"
+              test "$(dpkg-deb -f "$deb" Package)" = "$package"
+              test "$(dpkg-deb -f "$deb" Version)" = "$version"
+              test "$(dpkg-deb -f "$deb" Architecture)" = "$arch"
+              cp "$deb" "release/${package}_${version//\~/.}_${arch}.deb"
+            done
+          done
+          git archive --format=tar.gz --prefix="$name/" -o "release/$name-${version//\~/.}.tar.gz" "HEAD:gateways/$gateway"
+      - uses: cpeter1207/rpt_advanced-workflows/.github/actions/image-release-manifest@main
+        with:
+          asset-directory: release
+          repository: ${{ github.repository }}
+          tag: ${{ github.ref_name }}
+      - name: Publish the verified gateway
+        run: |
+          (cd release && sha256sum *.deb *.tar.gz release-manifest.json > SHA256SUMS)
+          flags=()
+          if [[ $GITHUB_REF_NAME == */v*-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag "${flags[@]}" --title "$GITHUB_REF_NAME" --notes "$GITHUB_REF_NAME" release/*

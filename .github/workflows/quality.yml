@@ -51,6 +51,11 @@ jobs:
           path: workflow-tools
           persist-credentials: false
       - run: bash tools/qualify-gateway.sh native "${{ matrix.gateway }}" "${{ matrix.arch }}"
+      - name: Record the native package source tree
+        run: |
+          mkdir qualified
+          cp gateways/${{ matrix.gateway }}/build/debian-source/*.deb qualified/
+          git rev-parse HEAD^{tree} > qualified/source-tree
       - uses: actions/upload-artifact@v7
         if: always() && matrix.arch == 'amd64'
         with:
@@ -58,6 +63,12 @@ jobs:
           path: gateways/${{ matrix.gateway }}/build/coverage
       - uses: actions/upload-artifact@v7
         with:
+          # Include the exact source tree alongside the native packages.
           name: packages-${{ matrix.gateway }}-${{ matrix.arch }}
-          path: gateways/${{ matrix.gateway }}/build/debian-source/*.deb
+          path: qualified/
           if-no-files-found: error
+      - name: Upgrade the gateway with its three peers installed
+        run: |
+          docker run --rm --volume "$PWD/qualified:/candidate:ro" \
+            --volume "$PWD/tools/check-independent-gateway-upgrade.sh:/upgrade.sh:ro" \
+            ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh "${{ matrix.gateway }}"
