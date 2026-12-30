@@ -17,7 +17,7 @@ permissions:
 jobs:
   quality:
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coverage_only) }}
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@ci/codec-provider-image
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@caf3b63f0282b4cc03079acd63136e09330d4b47
     with:
       code_ref: ${{ github.sha }}
       full: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
@@ -30,7 +30,8 @@ jobs:
           path: production
       - uses: actions/checkout@v7
         with:
-          repository: cpeter1207/rpt_advanced-workflows
+          repository: cpeter1207/rptadv-shared-library-workflows
+          ref: caf3b63f0282b4cc03079acd63136e09330d4b47
           path: workflow-tools
       - name: Measure production coverage in the pinned native quality image
         env:
