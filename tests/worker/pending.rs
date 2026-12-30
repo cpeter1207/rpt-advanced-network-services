@@ -19,7 +19,8 @@ fn concurrent_dials(mode: &str) {
         .set_read_timeout(Some(Duration::from_secs(3)))
         .unwrap();
     let (worker, mut station, grant) = negotiate();
-    let mut body = registration(&grant, server.local_addr().unwrap().port());
+    let authority = server.local_addr().unwrap();
+    let mut body = registration(&grant, authority.port());
     body["op"] = json!(mode);
     command(&mut station, body);
     let mut wire = [0; 8192];
@@ -32,11 +33,11 @@ fn concurrent_dials(mode: &str) {
 
     let mut legs = vec![];
     let mut monitors = vec![];
-    for sequence in 1..=2 {
+    // The station supplies literal numbers. Only the gateway encodes the SIP user.
+    for (sequence, destination, user) in [(1, "00741", "00741"), (2, "74#2", "74%232")] {
         let endpoint = Uuid::new_v4();
         let progress = Uuid::new_v4();
         let expires = now_ns() + 20_000_000_000;
-        let destination = format!("74{sequence}");
         command(
             &mut station,
             json!({"grant":grant,"op":{"dial":{"endpoint":endpoint,"progress":progress,"expires":expires,"sequence":sequence,"destination":destination}}}),
@@ -50,7 +51,7 @@ fn concurrent_dials(mode: &str) {
         ));
         let (invite, address) = receive_register(&server, &mut wire).unwrap();
         assert_eq!(source, address);
-        assert!(invite.starts_with(&format!("INVITE sip:{destination}@")));
+        assert!(invite.starts_with(&format!("INVITE sip:{user}@{authority} SIP/2.0\r\n")));
         server
             .send_to(response(&invite, 100, false).as_bytes(), source)
             .unwrap();
@@ -88,13 +89,21 @@ fn concurrent_dials(mode: &str) {
         .unwrap();
     next(0, false, "ringing");
     next(0, false, "pending");
-    server
-        .send_to(response(&legs[1].1, 486, false).as_bytes(), source)
-        .unwrap();
-    let (ack, _) = receive_register(&server, &mut wire).unwrap();
-    assert!(ack.starts_with("ACK "));
-    assert_eq!(header(&ack, "Call-ID"), header(&legs[1].1, "Call-ID"));
-    next(1, false, "refused");
+    let refuse_second = |wire: &mut [u8]| {
+        server
+            .send_to(response(&legs[1].1, 486, false).as_bytes(), source)
+            .unwrap();
+        let (ack, _) = receive_register(&server, wire).unwrap();
+        assert!(ack.starts_with("ACK "));
+        assert_eq!(header(&ack, "Call-ID"), header(&legs[1].1, "Call-ID"));
+    };
+    // Exercise both orderings on a single registration. In bidirectional mode
+    // the other grant must survive cancellation through its own final ACK.
+    let keep_second_pending = mode == "register_bidirectional";
+    if !keep_second_pending {
+        refuse_second(&mut wire);
+        next(1, false, "refused");
+    }
     next(0, true, "refused");
     let (cancel, _) = receive_register(&server, &mut wire).unwrap();
     assert!(cancel.starts_with("CANCEL "));
@@ -107,6 +116,12 @@ fn concurrent_dials(mode: &str) {
         .unwrap();
     let (ack, _) = receive_register(&server, &mut wire).unwrap();
     assert!(ack.starts_with("ACK "));
+    assert_eq!(header(&ack, "Call-ID"), header(&legs[0].1, "Call-ID"));
+    if keep_second_pending {
+        next(1, false, "pending");
+        refuse_second(&mut wire);
+        next(1, false, "refused");
+    }
     command(
         &mut station,
         json!({"grant":grant,"op":{"advance":{"sequence":2,"endpoint":legs[1].0,"cancel":false}}}),
