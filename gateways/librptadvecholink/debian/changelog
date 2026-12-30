@@ -1,0 +1,50 @@
+librptadvecholink (0.1.0~alpha6-1) unstable; urgency=medium
+
+  * Refuse a pending number absent from a successful directory refresh
+    without waiting for the account connection deadline. Keep other calls
+    and the shared directory worker active.
+  * Reclaim cancelled lookups before admitting another call. Preserve the
+    existing account limits, callback table and SONAME.
+  * Bound the blocking directory wait to eight seconds or the shorter
+    configured setup timeout. Preserve established calls on lookup failure.
+
+ -- Codex <codex@localhost>  Mon, 28 Dec 2026 19:29:01 -0600
+
+librptadvecholink (0.1.0~alpha5-1) unstable; urgency=medium
+
+  * Add an optional sized companion for managed receive preparation, with
+    an explicit positive quiet interval anchored to accepted original voice.
+  * Preserve legacy observation timing and sized-record handling, ABI1 and
+    SONAME1. Validate the timed configuration separately before any activation.
+
+ -- Codex <codex@localhost>  Fri, 18 Dec 2026 20:15:30 -0600
+
+librptadvecholink (0.1.0~alpha4-1) unstable; urgency=medium
+
+  * Support reversible live policy updates for an unchanged standard EchoLink
+    Proxy session without restarting the account or dropping an active QSO.
+  * Keep the existing Direct timing contract and preserve ABI1 and SONAME1.
+
+ -- Codex <codex@localhost>  Thu, 17 Dec 2026 10:34:55 -0600
+
+librptadvecholink (0.1.0~alpha3-1) unstable; urgency=medium
+
+  * Retain network ownership during controller-driven live timing changes.
+  * Protect hot encoded audio and cover managed-timing cleanup and failure paths.
+  * License first-party code under GPL-2.0-or-later and publish image release metadata.
+
+ -- Codex <codex@localhost>  Fri, 04 Dec 2026 08:21:00 -0600
+
+librptadvecholink (0.1.0~alpha2-1) unstable; urgency=medium
+
+  * Add optional per-QSO native encoder and queued-voice retirement receipts.
+  * Preserve partial Proxy framing and retain metadata-only disposal observers.
+  * Preserve the released ABI1 descriptor prefix and SONAME1.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Tue, 10 Nov 2026 12:00:00 -0600
+
+librptadvecholink (0.1.0~alpha1-1) unstable; urgency=medium
+
+  * Establish versioned provider contract and independent native validation.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Wed, 28 Oct 2026 00:00:00 -0500
