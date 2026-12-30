@@ -47,10 +47,10 @@ jobs:
               test "$(dpkg-deb -f "$deb" Package)" = "$package"
               test "$(dpkg-deb -f "$deb" Version)" = "$version"
               test "$(dpkg-deb -f "$deb" Architecture)" = "$arch"
-              cp "$deb" release/
+              cp "$deb" "release/${package}_${version//\~/.}_${arch}.deb"
             done
           done
-          git archive --format=tar.gz --prefix="$name/" -o "release/$name-$version.tar.gz" "HEAD:gateways/$gateway"
+          git archive --format=tar.gz --prefix="$name/" -o "release/$name-${version//\~/.}.tar.gz" "HEAD:gateways/$gateway"
       - uses: cpeter1207/rpt_advanced-workflows/.github/actions/image-release-manifest@main
         with:
           asset-directory: release

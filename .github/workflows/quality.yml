@@ -52,7 +52,10 @@ jobs:
           persist-credentials: false
       - run: bash tools/qualify-gateway.sh native "${{ matrix.gateway }}" "${{ matrix.arch }}"
       - name: Record the native package source tree
-        run: git rev-parse 'HEAD^{tree}' > "gateways/${{ matrix.gateway }}/build/debian-source/source-tree"
+        run: |
+          mkdir qualified
+          cp gateways/${{ matrix.gateway }}/build/debian-source/*.deb qualified/
+          git rev-parse HEAD^{tree} > qualified/source-tree
       - uses: actions/upload-artifact@v7
         if: always() && matrix.arch == 'amd64'
         with:
@@ -62,7 +65,11 @@ jobs:
         with:
           # Include the exact source tree alongside the native packages.
           name: packages-${{ matrix.gateway }}-${{ matrix.arch }}
-          path: |
-            gateways/${{ matrix.gateway }}/build/debian-source/*.deb
-            gateways/${{ matrix.gateway }}/build/debian-source/source-tree
+          path: qualified/
           if-no-files-found: error
+      - name: Upgrade EchoLink through APT while other packages stay installed
+        if: matrix.gateway == 'echolink'
+        run: |
+          docker run --rm --volume "$PWD/qualified:/candidate:ro" \
+            --volume "$PWD/tools/check-independent-echolink-upgrade.sh:/upgrade.sh:ro" \
+            ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh
