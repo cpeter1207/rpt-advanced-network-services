@@ -33,7 +33,21 @@ jobs:
           ref: c903410c09fba6cb32a8a0a646c59ce6f418d1e9
           path: workflow-tools
           persist-credentials: false
+      - id: base
+        run: bash tools/qualify-gateway.sh image "${{ matrix.gateway }}"
+      - id: compiler
+        uses: cpeter1207/rptadv-shared-library-workflows/actions/compiler-cache@main
+        with:
+          image: ${{ steps.base.outputs.image }}
+          checkout: gateways/${{ matrix.gateway }}
+          component: ${{ matrix.gateway }}
       - run: bash tools/qualify-gateway.sh quality "${{ matrix.gateway }}"
+        env:
+          CACHED_QUALITY_IMAGE: ${{ steps.compiler.outputs.image }}
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/finish-compiler-cache@main
+        with:
+          checkout: gateways/${{ matrix.gateway }}
+          image: ${{ steps.compiler.outputs.image }}
   native:
     needs: [changes, static]
     strategy:
@@ -50,7 +64,17 @@ jobs:
           ref: c903410c09fba6cb32a8a0a646c59ce6f418d1e9
           path: workflow-tools
           persist-credentials: false
+      - id: base
+        run: bash tools/qualify-gateway.sh image "${{ matrix.gateway }}"
+      - id: compiler
+        uses: cpeter1207/rptadv-shared-library-workflows/actions/compiler-cache@main
+        with:
+          image: ${{ steps.base.outputs.image }}
+          checkout: gateways/${{ matrix.gateway }}
+          component: ${{ matrix.gateway }}
       - run: bash tools/qualify-gateway.sh native "${{ matrix.gateway }}" "${{ matrix.arch }}"
+        env:
+          CACHED_QUALITY_IMAGE: ${{ steps.compiler.outputs.image }}
       - name: Record the native package source tree
         run: |
           mkdir qualified
@@ -72,3 +96,7 @@ jobs:
           docker run --rm --volume "$PWD/qualified:/candidate:ro" \
             --volume "$PWD/tools/check-independent-gateway-upgrade.sh:/upgrade.sh:ro" \
             ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh "${{ matrix.gateway }}"
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/finish-compiler-cache@main
+        with:
+          checkout: gateways/${{ matrix.gateway }}
+          image: ${{ steps.compiler.outputs.image }}
