@@ -51,6 +51,8 @@ jobs:
           path: workflow-tools
           persist-credentials: false
       - run: bash tools/qualify-gateway.sh native "${{ matrix.gateway }}" "${{ matrix.arch }}"
+      - name: Record the native package source tree
+        run: git rev-parse 'HEAD^{tree}' > "gateways/${{ matrix.gateway }}/build/debian-source/source-tree"
       - uses: actions/upload-artifact@v7
         if: always() && matrix.arch == 'amd64'
         with:
@@ -58,6 +60,9 @@ jobs:
           path: gateways/${{ matrix.gateway }}/build/coverage
       - uses: actions/upload-artifact@v7
         with:
+          # Include the exact source tree alongside the native packages.
           name: packages-${{ matrix.gateway }}-${{ matrix.arch }}
-          path: gateways/${{ matrix.gateway }}/build/debian-source/*.deb
+          path: |
+            gateways/${{ matrix.gateway }}/build/debian-source/*.deb
+            gateways/${{ matrix.gateway }}/build/debian-source/source-tree
           if-no-files-found: error
