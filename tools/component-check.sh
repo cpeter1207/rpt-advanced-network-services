@@ -2,6 +2,9 @@
 set -euo pipefail
 phase=$1
 unit=$2
+case "$unit" in
+    librptadvecholink|librptadviax2) exec bash tools/check-provider.sh "$@" ;;
+esac
 if [[ $phase == setup ]]; then
     bash tools/qualify-gateway.sh image "$unit"
     echo "checkout=gateways/$unit" >> "$GITHUB_OUTPUT"
