@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   quality:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@a54a6f28aa7962919e24524cd413399431b04d5b
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@d44a728c076944b091cea07c6a713fc3b85dff16
     with:
       root: gateways
       shared-path: gateways/asl/rust/
