@@ -67,9 +67,8 @@ jobs:
           name: packages-${{ matrix.gateway }}-${{ matrix.arch }}
           path: qualified/
           if-no-files-found: error
-      - name: Upgrade EchoLink through APT while other packages stay installed
-        if: matrix.gateway == 'echolink'
+      - name: Upgrade the gateway with its three peers installed
         run: |
           docker run --rm --volume "$PWD/qualified:/candidate:ro" \
-            --volume "$PWD/tools/check-independent-echolink-upgrade.sh:/upgrade.sh:ro" \
-            ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh
+            --volume "$PWD/tools/check-independent-gateway-upgrade.sh:/upgrade.sh:ro" \
+            ghcr.io/cpeter1207/rpt-advanced-quality-debian13:latest bash /upgrade.sh "${{ matrix.gateway }}"
