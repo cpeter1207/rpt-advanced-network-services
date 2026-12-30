@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := all
 PACKAGE := rpt-advanced-phone-gateway
-PACKAGE_VERSION ?= 0.1.0-alpha3
+PACKAGE_VERSION ?= 0.1.0-alpha4
 SOURCE := $(PACKAGE)-$(PACKAGE_VERSION)
 MULTIARCH := $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 CARGO_TARGET_DIR ?= $(CURDIR)/target
@@ -67,7 +67,7 @@ coverage: $(SDK_STAMP)
 		cargo llvm-cov clean --workspace; \
 		cargo test --locked --workspace --all-targets --no-fail-fast; \
 		python3 tests/export_rust_coverage.py cargo llvm-cov report \
-		  --ignore-filename-regex '(/tests[/.]|_tests\.rs$$|/build\.rs$$)' \
+		  --ignore-filename-regex '(^/usr/share/rpt-advanced/sdk/gateway-pcm-sdk/|/tests[/.]|_tests\.rs$$|/build\.rs$$)' \
 		  --json --output-path build/coverage/rust.json
 	python3 tests/coverage_gate.py build/coverage/rust.json
 

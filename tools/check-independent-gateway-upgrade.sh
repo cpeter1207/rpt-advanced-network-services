@@ -5,14 +5,14 @@ arch=$(dpkg --print-architecture)
 gateway=${1:?gateway}
 name=rpt-advanced-$gateway-gateway
 case "$gateway/$arch" in
-    asl/amd64) previous=6; digest=8335e38855ca341176d27623481660e14aae5ef6f7f5c96e73cba325b3d468b0 ;;
-    asl/arm64) previous=6; digest=42c32af847cfd41c35244ecaf21c42eb54c1f8f90bcb48b798d4d8c0766f5964 ;;
+    asl/amd64) previous=5; digest=72ec1bb76072a1342f92ec21fdc40563c334fee62bcef03e496b0625fbb34ff4 ;;
+    asl/arm64) previous=5; digest=eb7ef2178c0393dd3e8a11acd5fd7414454078d57628a9c3a45a19abf00cdd1a ;;
     echolink/amd64) previous=2; digest=fb1ee778dcccba283f448a7f95a6de6cf5b3ab211dd150ab3393c2f00b0de3d0 ;;
     echolink/arm64) previous=2; digest=f77730d822af72713bb0150c5ff0c933654b6a3453cf20c7e1665fae34f4979c ;;
-    phone/amd64) previous=2; digest=3b9dc3f4a1820c5f85dc6a7f3a8e990d695b8759612b5b560e87024ff540051c ;;
-    phone/arm64) previous=2; digest=82b18c96f244def66e9a4191ff23c18a693f2a51e2eaad6be172c5868688895e ;;
-    webrtc/amd64) previous=3; digest=d6782e0f19a3819877734d7c46b3c8813b3211b5df9dfa78d3b4231c57e4a25d ;;
-    webrtc/arm64) previous=3; digest=fc73c6465271b26c3dcfc3756a4b057f40f3a8c87b8ef6e9ec735d2a325744d5 ;;
+    phone/amd64) previous=3; digest=95f1249327f91f05bd66de1855cec50683d28a2d66f5b5cb41e6c8b99ac9d9e7 ;;
+    phone/arm64) previous=3; digest=c2d6dc8be671e2e6f921f348a949b9e547e11bc26302be46505c8c2926ca8113 ;;
+    webrtc/amd64) previous=4; digest=de1749755aa72f63422f875a0432428c88cb27ff595b9c0a4b4f3872f72bef1f ;;
+    webrtc/arm64) previous=4; digest=df97a5683d8ea38f28cd84933713ec7703a8f7f09c2fe8f84f6ef527992a5cd5 ;;
     *) exit 2 ;;
 esac
 repo=https://cpeter1207.github.io/USBRadioPlus
@@ -21,8 +21,9 @@ fpr=$(gpg --batch --show-keys --with-colons /tmp/archive.gpg | awk -F: '$1=="pub
 test "$fpr" = A0D5A79E0F5C45E9E63679950951502BAC795E55
 echo "deb [signed-by=/tmp/archive.gpg] $repo trixie main" > /etc/apt/sources.list.d/fixture.list
 apt-get update -qq
-old=${name}_0.1.0.alpha${previous}-1_${arch}.deb
-curl -fsSL --retry 3 "https://github.com/cpeter1207/$name/releases/download/v0.1.0-alpha$previous/$old" -o "/tmp/$old"
+old=${name}_0.1.0~alpha${previous}-1_${arch}.deb
+baseline=https://raw.githubusercontent.com/cpeter1207/USBRadioPlus/59d46c4b38c9a11026503f509689619b64cc6163
+curl -fsSL --retry 3 "$baseline/pool/main/r/$name/$old" -o "/tmp/$old"
 echo "$digest  /tmp/$old" | sha256sum -c -
 siblings=()
 for peer in asl echolink phone webrtc; do
@@ -44,7 +45,17 @@ snapshot() {
 snapshot > /tmp/before
 version=$(dpkg-deb -f "${deb[0]}" Version)
 dpkg --compare-versions "$version" gt "$(dpkg-query -W -f='${Version}' "$name")"
-apt-get install -y --no-install-recommends "${deb[0]}"
+# APT can select newer binaries from the ASL source package together.
+# Request the installed SDK versions explicitly to exercise the gateway-only transaction.
+keep=()
+if [[ $gateway == asl ]]; then
+    for companion in librptadv-gateway-pcm1 librptadv-gateway-pcm-dev; do
+        if installed=$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$companion" 2>/dev/null) && [[ $installed == installed\ * ]]; then
+            keep+=("$companion=${installed#installed }")
+        fi
+    done
+fi
+apt-get install -y --no-install-recommends "${deb[0]}" "${keep[@]}"
 test "$(dpkg-query -W -f='${Version}' "$name")" = "$version"
 snapshot > /tmp/after
 diff -u /tmp/before /tmp/after

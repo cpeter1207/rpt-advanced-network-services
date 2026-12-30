@@ -16,6 +16,7 @@ else
         phone|echolink|webrtc)
             image=grouped-$key-quality:local
             docker build --pull -t "$image" -f containers/quality.Dockerfile containers
+            bash "$GITHUB_WORKSPACE/tools/stage-pcm-client.sh" "$image"
             ;;
         *) exit 2 ;;
     esac
