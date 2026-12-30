@@ -1,0 +1,46 @@
+name: Required quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      coverage_only:
+        description: Measure coverage without running the full gate
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  quality:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.coverage_only) }}
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/quality.yml@ci/codec-provider-image
+    with:
+      code_ref: ${{ github.sha }}
+      full: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+  coverage:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.coverage_only }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: production
+      - uses: actions/checkout@v7
+        with:
+          repository: cpeter1207/rpt_advanced-workflows
+          path: workflow-tools
+      - name: Measure production coverage in the pinned native quality image
+        env:
+          RPTADV_CONTAINER_PULL: '0'
+        run: |
+          docker build --pull -t iax-quality:local -f production/containers/quality.Dockerfile production/containers
+          sh workflow-tools/tools/run-in-quality-container.sh iax-quality:local "$GITHUB_WORKSPACE/production" make coverage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: codec-coverage-amd64
+          path: production/build/coverage
+          if-no-files-found: warn
