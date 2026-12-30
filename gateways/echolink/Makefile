@@ -75,7 +75,7 @@ coverage-generate: $(SDK_STAMP)
 		cargo build --locked --bin $(PACKAGE); \
 		sh tests/loopback.sh "$$CARGO_TARGET_DIR/debug/$(PACKAGE)"; \
 		python3 tests/export_rust_coverage.py cargo llvm-cov report \
-		  --ignore-filename-regex '(/tests[/.]|_tests\.rs$$|/build\.rs$$)' \
+		  --ignore-filename-regex '(^/usr/share/rpt-advanced/sdk/gateway-pcm-sdk/|/tests[/.]|_tests\.rs$$|/build\.rs$$)' \
 		  --json --output-path build/coverage/rust.json; \
 		python3 tests/coverage_gate.py build/coverage/rust.json; \
 		RUSTFLAGS="$$saved_flags" python3 tools/coverage_stamp.py record "$(COVERAGE_TOOLCHAIN)" \
