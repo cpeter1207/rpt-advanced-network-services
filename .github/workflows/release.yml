@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/release.yml@eeabab3d51727eb12c5b70e80d660c3421763776
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/release.yml@d44a728c076944b091cea07c6a713fc3b85dff16
     with:
       code_ref: ${{ github.sha }}
       tag: ${{ github.ref_name }}
