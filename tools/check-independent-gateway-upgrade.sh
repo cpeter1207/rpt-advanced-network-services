@@ -45,7 +45,17 @@ snapshot() {
 snapshot > /tmp/before
 version=$(dpkg-deb -f "${deb[0]}" Version)
 dpkg --compare-versions "$version" gt "$(dpkg-query -W -f='${Version}' "$name")"
-apt-get install -y --no-install-recommends "${deb[0]}"
+# APT can select newer binaries from the ASL source package together.
+# Request the installed SDK versions explicitly to exercise the gateway-only transaction.
+keep=()
+if [[ $gateway == asl ]]; then
+    for companion in librptadv-gateway-pcm1 librptadv-gateway-pcm-dev; do
+        if installed=$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$companion" 2>/dev/null) && [[ $installed == installed\ * ]]; then
+            keep+=("$companion=${installed#installed }")
+        fi
+    done
+fi
+apt-get install -y --no-install-recommends "${deb[0]}" "${keep[@]}"
 test "$(dpkg-query -W -f='${Version}' "$name")" = "$version"
 snapshot > /tmp/after
 diff -u /tmp/before /tmp/after
