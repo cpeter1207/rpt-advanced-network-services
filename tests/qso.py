@@ -52,7 +52,7 @@ def decoded_signal(payload):
 
 
 @contextmanager
-def setup():
+def setup(*, missing=False):
     guard()
     with (
         Directory() as directory,
@@ -67,7 +67,12 @@ def setup():
         key = binding()
         port = local_pair()
         client.begin(0, 1)
-        client.row(key, 1, direct(port))
+        settings = direct(port)
+        if missing:
+            # A missing node can remain pending for the full native connect timeout.
+            # Bound only this synthetic account within the existing grant.
+            settings["connect_timeout_ms"] = 2000
+        client.row(key, 1, settings)
         for phase in (1, 2, 4):
             client.step(phase)
         generation = client.active(key)
@@ -381,6 +386,122 @@ def denied_and_revoked():
     )
 
 
+def missing_number():
+    # The adapter must never strip a station prefix to find a real peer.
+    with setup(missing=True) as (client, call, *_):
+        request_qso(client, dict(call, remote=3654321), False)
+        print("PASS missing node refused without alias translation", flush=True)
+
+
+def cancelled_pending_retry():
+    """Withhold the second node's answer, retire it, then dial it under a new grant."""
+    with (
+        setup() as (client, call, audio, _, port),
+        socket.socket(type=socket.SOCK_DGRAM) as control,
+        socket.socket(type=socket.SOCK_DGRAM) as alternate,
+    ):
+        control.bind(("127.0.0.4", 5199))
+        control.settimeout(2)
+        alternate.bind(("127.0.0.4", 5198))
+        alternate.settimeout(3)
+        gateway = ("127.0.0.1", port + 1)
+        answer = SDES.replace(b"N0CALL", b"N0TEST")
+        assert answer != SDES
+
+        # The local account includes its own SSRC in the BYE. The remote
+        # fixture uses a zero source and cannot serve as its wire image.
+        local_bye = BYE[:12] + struct.pack("!I", direct(port)["node_number"])
+
+        padded_bye = (
+            BYE[:8]
+            + bytes.fromhex("e1cb0002")
+            + local_bye[12:]
+            + bytes.fromhex("00000003")
+        )
+
+        def dial_packet(*, retry=False):
+            deadline = time.monotonic() + 2
+            while True:
+                packet, source = control.recvfrom(2048)
+                assert source == gateway and time.monotonic() < deadline
+                if retry and packet in (local_bye, padded_bye):
+                    # A native hangup may be queued behind the cancelled dial.
+                    continue
+                assert packet.startswith(b"\xc0\xc9")
+                assert packet[9] == 202
+                assert b"K1ABC-R" in packet
+                return source
+
+        def observe(endpoint):
+            row = client.exchange({"inspect": {"attachment": endpoint}}, "observed")[
+                "observation"
+            ]
+            assert row["endpoint"] == endpoint
+            return row
+
+        def connected(endpoint):
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                row = observe(endpoint)
+                if (
+                    row.get("connected") == endpoint
+                    and row.get("native", {}).get("state") == 1
+                ):
+                    return
+                time.sleep(0.01)
+            raise AssertionError("missing connected QSO and native snapshot")
+
+        # The original peer stays on the very same PCM attachment throughout.
+        first = request_qso(client, call)
+        original = endpoint_id(first)
+        with attach(client, first) as live:
+            connected(original)
+            cancelled = request_qso(client, dict(call, endpoint=uid(), remote=654321))
+            retired = endpoint_id(cancelled)
+            with attach(client, cancelled) as held:
+                delayed = dial_packet()
+                assert "connected" not in observe(retired)
+                client.exchange({"release": retired})
+                assert held.recv(4096) == b""
+                client.exchange({"inspect": {"attachment": retired}}, "refused")
+                # A late SDES has no attachment sequence on the wire. Deliver
+                # it before retry admission; it must not resurrect the old grant.
+                control.sendto(answer, delayed)
+                client.exchange({"release": retired}, "refused")
+                assert client.active(call["key"]) == call["generation"]
+                connected(original)
+
+            attempt = request_qso(client, dict(call, endpoint=uid(), remote=654321))
+            fresh = endpoint_id(attempt)
+            assert fresh["endpoint"] != retired["endpoint"]
+            assert fresh["sequence"] > retired["sequence"]
+            with attach(client, attempt) as retried:
+                source = dial_packet(retry=True)
+                assert "connected" not in observe(fresh)
+                client.exchange({"inspect": {"attachment": retired}}, "refused")
+                client.exchange(
+                    {"release": dict(fresh, sequence=retired["sequence"])}, "refused"
+                )
+                control.sendto(answer, source)
+                connected(fresh)
+                exchange(attempt, retried, alternate, port)
+                # The account grants one inbound talker until its last audio
+                # has drained and the native 800 ms quiet interval has elapsed.
+                # Start the original peer’s burst only after that interval.
+                time.sleep(0.80)
+                connected(fresh)
+                client.exchange({"release": fresh})
+                client.exchange({"inspect": {"attachment": retired}}, "refused")
+                connected(original)
+                exchange(first, live, audio, port)
+                client.exchange({"release": original})
+        client.exchange("withdraw")
+        print(
+            "PASS pending dial cancelled, stale grant refused, fresh retry and unrelated Direct PCM",
+            flush=True,
+        )
+
+
 def simultaneous():
     # Both authenticated peers must retain their own queues and observations.
     with (
@@ -392,13 +513,19 @@ def simultaneous():
         first = request_qso(client, call)
         with attach(client, first):
             request_qso(client, dict(call, remote=654321), False)
-            second = request_qso(client, dict(call, endpoint=uid(), remote=654321))
+            target = dict(call, endpoint=uid(), remote=654321)
+            second = request_qso(client, target)
             with attach(client, second) as other:
                 packet, source = control.recvfrom(2048)
                 assert source == ("127.0.0.1", port + 1) and b"K1ABC-R" in packet
-                control.sendto(SDES.replace(b"N0CALL", b"N0TEST"), source)
                 endpoint = endpoint_id(first)
                 another = endpoint_id(second)
+                # Directory resolution and approval precede the remote answer.
+                pending = client.exchange(
+                    {"inspect": {"attachment": another}}, "observed"
+                )["observation"]
+                assert pending["endpoint"] == another and "connected" not in pending
+                control.sendto(SDES.replace(b"N0CALL", b"N0TEST"), source)
                 deadline = time.monotonic() + 3
                 for attached in (endpoint, another):
                     while time.monotonic() < deadline:
@@ -554,7 +681,9 @@ def run():
     orderly_close()
     denied_and_revoked()
     expired_matching_attach()
+    missing_number()
     simultaneous()
+    cancelled_pending_retry()
     with setup() as (client, call, audio, _, port):
         request_qso(client, dict(call, generation=call["generation"] + 1), False)
         proposal = request_qso(client, call)

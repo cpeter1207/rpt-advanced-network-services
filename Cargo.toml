@@ -6,7 +6,7 @@ resolver = "3"
 edition = "2024"
 license = "GPL-2.0-or-later"
 rust-version = "1.88"
-version = "0.1.0-alpha2"
+version = "0.1.0-alpha3"
 
 [workspace.dependencies]
 rptadv-station-ipc = { git = "https://github.com/cpeter1207/rpt_advanced.git", rev = "ae366ea4fec7d1fd5d397ee31dae68bbc61ca37b" }
