@@ -1,0 +1,27 @@
+name: Focused network verification
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: EchoLink packet check or IAX2 coverage
+        type: choice
+        required: true
+        default: packet
+        options: [packet, abi, wire, state, media, iax2-coverage]
+permissions:
+  contents: read
+  packages: read
+jobs:
+  echolink:
+    if: inputs.target != 'iax2-coverage'
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/echo-packet-fit.yml@061fb4c1adb8faa15089e75b644dc44b0cc780fb
+    with:
+      code_ref: ${{ github.sha }}
+      target: ${{ inputs.target }}
+  iax2:
+    if: inputs.target == 'iax2-coverage'
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/codec-focused.yml@061fb4c1adb8faa15089e75b644dc44b0cc780fb
+    with:
+      repository: librptadviax2
+      source_sha: ${{ github.sha }}
+      target: coverage
