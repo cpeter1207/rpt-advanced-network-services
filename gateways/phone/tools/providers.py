@@ -64,7 +64,10 @@ def extract(packages, destination):
         != selected["librptadv-gateway-pcm1"][0]
     ):
         raise ValueError("mixed gateway PCM releases")
-    if selected["librptadv-system-jitter-dev"][0] != selected["librptadv-system-jitter1"][0]:
+    if (
+        selected["librptadv-system-jitter-dev"][0]
+        != selected["librptadv-system-jitter1"][0]
+    ):
         raise ValueError("mixed system jitter SDK releases")
     for version, archive in selected.values():
         print(archive.name, version)
