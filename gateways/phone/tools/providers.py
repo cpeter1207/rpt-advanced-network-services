@@ -16,7 +16,9 @@ GATEWAY_PCM = "0.1.0~alpha2-1"
 PROVIDERS = {
     "librptadv-product-dev": CONTROLLER,
     "librptadv-jitter-adapter-dev": CONTROLLER,
+    "librptadv-system-jitter-dev": "0.1.1",
     "librptadv-jitter-adapter1": CONTROLLER,
+    "librptadv-system-jitter1": "0.1.1",
     "librptadv-sip-adapter2": "0",
     "librptadv-gateway-pcm-dev": GATEWAY_PCM,
     "librptadv-gateway-pcm1": GATEWAY_PCM,
@@ -62,6 +64,8 @@ def extract(packages, destination):
         != selected["librptadv-gateway-pcm1"][0]
     ):
         raise ValueError("mixed gateway PCM releases")
+    if selected["librptadv-system-jitter-dev"][0] != selected["librptadv-system-jitter1"][0]:
+        raise ValueError("mixed system jitter SDK releases")
     for version, archive in selected.values():
         print(archive.name, version)
         subprocess.run(["dpkg-deb", "-x", archive, destination], check=True)

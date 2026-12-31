@@ -17,6 +17,7 @@ PROVIDERS = {
     "librptadv-codec-gsm1": "0.1.0~alpha2",
     "librptadv-codec-speex1": "0.1.0~alpha2",
     "librptadv-jitter-adapter1": "0.1.0~alpha31-1",
+    "librptadv-system-jitter1": "0.1.1",
     "librptadv-control-standalone-adapter1": "0.1.0~alpha31-1",
 }
 
