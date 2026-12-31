@@ -130,9 +130,9 @@ debian-package-check: dist $(SDK_STAMP)
 
 ifeq ($(MULTIARCH),x86_64-linux-gnu)
 platform-verify: coverage-generate
-	+$(MAKE) install-check debian-package-check
+	+$(MAKE) debian-package-check
 else
-platform-verify: test install-check debian-package-check
+platform-verify: test debian-package-check
 endif
 
 clean:

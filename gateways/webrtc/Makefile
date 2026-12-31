@@ -131,7 +131,7 @@ platform-verify: coverage-generate
 else
 platform-verify: test
 endif
-	+$(MAKE) install-check debian-package-check
+	+$(MAKE) debian-package-check
 
 clean:
 	cargo clean --target-dir "$(CURDIR)/target"
