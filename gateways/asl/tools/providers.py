@@ -13,8 +13,11 @@ PROVIDERS = {
     "librptadv-iax2-client-dev": "0.1.0~alpha17",
     "librptadv-codec-dev": "0.1.0~alpha2",
     "librptadv-jitter-adapter1": "0.1.0~alpha30-1",
+    "librptadv-system-jitter1": "0.1.1",
     "librptadv-resolver-adapter1": "0.1.0~alpha37-1",
     "librptadv-resolver-adapter-dev": "0.1.0~alpha37-1",
+    "librptadv-system-resolver1": "0.1.0",
+    "librptadv-system-resolver-dev": "0.1.0",
     "librptadv-iax2-client2": "0.1.0~alpha17",
     "librptadv-codec-g7111": "0.1.0~alpha2",
     "librptadv-codec-pcm1": "0.1.0~alpha2",
@@ -53,6 +56,11 @@ def extract(packages, destination):
         selected[name] = (version, archive)
     if selected.keys() != PROVIDERS.keys():
         raise ValueError("incomplete SDK package set")
+    if (
+        selected["librptadv-system-resolver-dev"][0]
+        != selected["librptadv-system-resolver1"][0]
+    ):
+        raise ValueError("mixed system resolver SDK releases")
     for version, archive in selected.values():
         print(archive.name, version)
         subprocess.run(["dpkg-deb", "-x", archive, destination], check=True)

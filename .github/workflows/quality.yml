@@ -1,10 +1,22 @@
 name: Required quality
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   quality:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@d44a728c076944b091cea07c6a713fc3b85dff16
+    if: github.event_name == 'pull_request'
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@a385b379d3e182a1306534007eda4efaa036a5f9
     with:
       root: gateways
+      share-compiler-cache: true
       shared-path: gateways/asl/rust/
+  cache:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@a385b379d3e182a1306534007eda4efaa036a5f9
