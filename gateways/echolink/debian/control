@@ -12,7 +12,7 @@ Build-Depends: debhelper-compat (= 13), cargo (>= 1.88), rustc (>= 1.88), libcla
  librptadv-jitter-adapter1 (>= 0.1.0~alpha31-1) <!nocheck !pkg.rpt-advanced-echolink-gateway.sdk>,
  librptadv-control-standalone-adapter1 (>= 0.1.0~alpha31-1) <!nocheck !pkg.rpt-advanced-echolink-gateway.sdk>
 Standards-Version: 4.7.2
-Homepage: https://github.com/cpeter1207/rpt-advanced-echolink-gateway
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/echolink
 Rules-Requires-Root: no
 
 Package: rpt-advanced-echolink-gateway
