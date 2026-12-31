@@ -8,7 +8,7 @@ permissions:
 jobs:
   quality:
     if: github.event_name == 'pull_request'
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-quality.yml@a385b379d3e182a1306534007eda4efaa036a5f9
     with:
       root: gateways
       share-compiler-cache: true
@@ -19,4 +19,4 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@29ce6d317f600d3ab8580d73dc106e404acbd9d1
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/component-cache-main.yml@a385b379d3e182a1306534007eda4efaa036a5f9

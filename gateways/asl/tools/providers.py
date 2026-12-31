@@ -13,6 +13,7 @@ PROVIDERS = {
     "librptadv-iax2-client-dev": "0.1.0~alpha17",
     "librptadv-codec-dev": "0.1.0~alpha2",
     "librptadv-jitter-adapter1": "0.1.0~alpha30-1",
+    "librptadv-system-jitter1": "0.1.1",
     "librptadv-resolver-adapter1": "0.1.0~alpha37-1",
     "librptadv-resolver-adapter-dev": "0.1.0~alpha37-1",
     "librptadv-iax2-client2": "0.1.0~alpha17",
