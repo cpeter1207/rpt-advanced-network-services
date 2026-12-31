@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: librptadviax2
-Source: https://github.com/cpeter1207/librptadviax2
+Source: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadviax2
 
 Files: *
 Copyright: 2026 Chris Peterson

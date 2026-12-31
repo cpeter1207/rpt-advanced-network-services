@@ -6,7 +6,7 @@ Build-Depends: debhelper-compat (= 13), cargo (>= 1.88), rustc (>= 1.88), libcla
  libsofia-sip-ua-dev (>= 1.13.19) <!pkg.rptadv-sip-adapter.sdk>, python3 <!nocheck>
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
-Homepage: https://github.com/cpeter1207/rptadv-sip-adapter
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/rptadv-sip-adapter
 
 Package: librptadv-sip-adapter2
 Architecture: any

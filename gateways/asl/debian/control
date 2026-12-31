@@ -9,7 +9,7 @@ Build-Depends: debhelper-compat (= 13), cargo (>= 1.88), rustc (>= 1.88), libcla
  python3 <!nocheck>,
  librptadv-jitter-adapter1 (>= 0.1.0~alpha30-1) <!nocheck !pkg.rpt-advanced-asl-gateway.sdk>
 Standards-Version: 4.7.2
-Homepage: https://github.com/cpeter1207/rpt-advanced-asl-gateway
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/asl
 Rules-Requires-Root: no
 
 Package: rpt-advanced-asl-gateway

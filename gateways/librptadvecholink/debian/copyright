@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: librptadvecholink
-Source: https://github.com/cpeter1207/librptadvecholink
+Source: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadvecholink
 
 Files: *
 Copyright: 2026 Chris Peterson and contributors

@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: rpt-advanced-asl-gateway
-Source: https://github.com/cpeter1207/rpt-advanced-asl-gateway
+Source: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/asl
 
 Files: *
 Copyright: 2026 Chris Peterson and rpt_advanced contributors

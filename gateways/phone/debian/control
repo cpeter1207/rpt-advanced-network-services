@@ -11,7 +11,7 @@ Build-Depends: debhelper-compat (= 13), cargo (>= 1.88), rustc (>= 1.88), libcla
  python3 <!nocheck>, asl3-asterisk <!nocheck>, librptadv-sip-adapter2 <!nocheck !pkg.rpt-advanced-phone-gateway.sdk>,
  librptadv-codec-g7111 (>= 0.1.0~alpha2) <!nocheck !pkg.rpt-advanced-phone-gateway.sdk>
 Standards-Version: 4.7.2
-Homepage: https://github.com/cpeter1207/rpt-advanced-phone-gateway
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/phone
 Rules-Requires-Root: no
 
 Package: rpt-advanced-phone-gateway
