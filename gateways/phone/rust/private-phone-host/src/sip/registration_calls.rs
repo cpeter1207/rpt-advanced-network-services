@@ -1580,6 +1580,13 @@ mod tests {
             );
         }
 
+        // A late detach is acknowledged after the call is reclaimed while its account is live.
+        assert!(reactor.call_owner(&key).is_ok());
+        let (reply, result) = std::sync::mpsc::sync_channel(1);
+        runtime.block_on(reactor.call_command(Command::Detach(key.clone(), reply)));
+        assert_eq!(result.try_recv().unwrap(), Ok(()));
+        assert!(!owner.borrow().calls.contains_key(&token));
+
         // Drive only the native context until it has coalesced the live offer into
         // a terminal observation. The host has never assigned a receipt to this call.
         let identity = "terminal-before-handoff";
